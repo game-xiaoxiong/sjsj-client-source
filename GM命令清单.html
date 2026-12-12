@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>神将世界 GM 命令清单（运行时导出）</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dce3;--head:#2b3a55;--accent:#2f6fd0;--muted:#68758a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#222;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1400px;margin:24px auto;padding:0 16px}
+h1{font-size:24px;margin:0 0 6px}
+.meta{color:var(--muted);margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.controls input,.controls select{padding:7px 10px;border:1px solid var(--line);border-radius:5px;font-size:14px;min-width:220px}
+.controls input{flex:1;max-width:420px}
+.badge{background:#eaf1fc;color:var(--accent);border-radius:12px;padding:3px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:var(--head);color:#fff;position:sticky;top:0;z-index:1;white-space:nowrap}
+tbody tr:nth-child(even){background:#fafbfc}
+tbody tr:hover{background:#eef4ff}
+td.num{white-space:nowrap;color:var(--muted);text-align:center}
+td.title{font-weight:600;white-space:nowrap}
+td.type{white-space:nowrap;font-size:12px}
+td.disc{max-width:340px;color:#444}
+td.cmd{max-width:420px}
+code{background:#f0f2f5;border:1px solid #e2e5ea;border-radius:4px;padding:1px 5px;font-family:Consolas,Monaco,monospace;font-size:12px;color:#b12a5a;word-break:break-all}
+td.params{font-size:12px;color:var(--muted);max-width:200px;word-break:break-all}
+.foot{color:var(--muted);font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>神将世界 GM 命令清单</h1>
+  <div class="meta">
+    运行时从游戏 <code>CommandConfigData</code> 导出（即 GM 控制台"默认"分类的 8 页 / 60 条） ·
+    生成时间：2026-11-29 01:55:06 · 来源：<code>hook-log-55012.txt</code> 的 <code>[GMCMD_JSON]</code> 行
+  </div>
+  <div class="card">
+    <div class="controls">
+      <span class="badge">共 60 条 / 8 页</span>
+      <input id="q" type="search" placeholder="搜索标题 / 类型 / 说明 / 命令…">
+      <select id="type"><option value="">全部类型</option><option value="BUFF相关">BUFF相关 (3)</option><option value="GP相关">GP相关 (3)</option><option value="背包相关">背包相关 (3)</option><option value="城池相关">城池相关 (10)</option><option value="副本相关">副本相关 (12)</option><option value="冥界相关">冥界相关 (1)</option><option value="器灵-觉醒相关">器灵-觉醒相关 (8)</option><option value="任务相关">任务相关 (3)</option><option value="时间宝箱相关">时间宝箱相关 (1)</option><option value="时间相关">时间相关 (4)</option><option value="武魂相关">武魂相关 (8)</option><option value="修改元宝、钱、活力值">修改元宝、钱、活力值 (3)</option><option value="邮件相关">邮件相关 (1)</option></select>
+    </div>
+    <table id="tbl">
+      <thead><tr><th>页-序</th><th>ID</th><th>标题</th><th>类型</th><th>说明</th><th>命令（@ 开头走协议 275）</th><th>参数</th><th>需刷新</th></tr></thead>
+      <tbody>
+<tr data-type="修改元宝、钱、活力值"><td class="num">1-1</td><td class="num">1</td><td class="title">修改货币数量</td><td class="type">修改元宝、钱、活力值</td><td class="disc">修改货币数量，元宝为GOLD，铜币为SILVER</td><td class="cmd"><code>@sv GOLD 999999</code></td><td class="params">该列暂时没用</td><td class="num">否</td></tr>
+<tr data-type="修改元宝、钱、活力值"><td class="num">1-2</td><td class="num">2</td><td class="title">模拟充值</td><td class="type">修改元宝、钱、活力值</td><td class="disc">订单ID填任意数字</td><td class="cmd"><code>@chargetest 你的账号 人民币数 元宝数 订单ID</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="修改元宝、钱、活力值"><td class="num">1-3</td><td class="num">3</td><td class="title">修改活力值</td><td class="type">修改元宝、钱、活力值</td><td class="disc">修改活力值</td><td class="cmd"><code>@chvtl 100</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="背包相关"><td class="num">1-4</td><td class="num">4</td><td class="title">创建物品</td><td class="type">背包相关</td><td class="disc">创建物品</td><td class="cmd"><code>@ci 物品ID</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="背包相关"><td class="num">1-5</td><td class="num">5</td><td class="title">清空背包</td><td class="type">背包相关</td><td class="disc">清空背包。如果要清空时装背包，用@cb 5</td><td class="cmd"><code>@cb 1</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="背包相关"><td class="num">1-6</td><td class="num">6</td><td class="title">清空所有背包</td><td class="type">背包相关</td><td class="disc">清空所有背包</td><td class="cmd"><code>@crb 1</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="任务相关"><td class="num">1-7</td><td class="num">7</td><td class="title">重置任务</td><td class="type">任务相关</td><td class="disc">重置任务</td><td class="cmd"><code>@call missionmng.clear_mission(player(_G[&quot;gmid&quot;]))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="任务相关"><td class="num">1-8</td><td class="num">8</td><td class="title">接取特定任务</td><td class="type">任务相关</td><td class="disc">接取特定任务,mission_id改为要接的任务ID</td><td class="cmd"><code>@call   
+local mission_id=24
+local player=player(_G[&quot;gmid&quot;])
+local mission_to_line={}
+player.mission_line_running_list_={}
+for k,mission in pairs(resmng.propMissionLine) do
+ if mission.LineValid==1 then
+  for _,node in pairs(mission.MissionList) do
+   mission_to_line[node]=mission.LineId
+  end
+ end
+end
+local line_id = mission_to_line[mission_id]
+player.mission_line_finish_list_[line_id]=nil
+if line_id then
+ player.mission_line_finish_list_[line_id]=nil
+ local line_mission=resmng.propMissionLine[line_id].MissionList
+
+ player.mission_finish_list_={}
+ for i=1,#line_mission do
+  if line_mission[i]~=mission_id then
+   player.mission_finish_list_[line_mission[i]]=true
+  else
+   break
+  end
+ end
+end
+player.mission_line_candidate_list_ = {[line_id] = 1,}
+missionmng.activate_candidate_mission_line(player)
+local mline = player.mission_line_running_list_[line_id]
+mline.cur_mission_id_ = mission_id
+mline.cur_mission_ = mission_t.new( player.account_, mission_id )
+mline.cur_mission_:init_mission_from_prop()
+missionmng.add_detecting_mission( player, mline.cur_mission_ )
+mprint(&quot;OK&quot;)
+</code></td><td class="params"></td><td class="num">是</td></tr>
+<tr data-type="任务相关"><td class="num">2-1</td><td class="num">9</td><td class="title">完成任务</td><td class="type">任务相关</td><td class="disc">完成该任务线正在接取的任务</td><td class="cmd"><code>@fm 任务线ID</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">2-2</td><td class="num">10</td><td class="title">统计副本产出</td><td class="type">副本相关</td><td class="disc">打印副本经验及星魂碎片产出，需要输入副本的ID</td><td class="cmd"><code>@call qccmd.getexp(副本的ID)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">2-3</td><td class="num">11</td><td class="title">统计副本真实抽牌</td><td class="type">副本相关</td><td class="disc">模拟副本的真实抽牌概率</td><td class="cmd"><code>@call qccmd.achoose(副本ID,模拟多少次,每次掉多少张牌)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">2-4</td><td class="num">12</td><td class="title">统计副本掉落</td><td class="type">副本相关</td><td class="disc">模拟副本的抽牌掉落，战魂殿填武魂ID，远航填副本ID</td><td class="cmd"><code>@call qccmd.adrop(副本ID或武魂ID,模拟多少次,每次掉多少张牌)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">2-5</td><td class="num">13</td><td class="title">统计副本场景产出</td><td class="type">副本相关</td><td class="disc">统计副本每个场景的经验和星魂产出</td><td class="cmd"><code>@call qccmd.getpassexp(pass表的副本ID)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">2-6</td><td class="num">14</td><td class="title">重置副本进入次数</td><td class="type">副本相关</td><td class="disc">重置所有副本进入次数</td><td class="cmd"><code>@rpcount</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">2-7</td><td class="num">15</td><td class="title">快速通关副本</td><td class="type">副本相关</td><td class="disc">直接快速通关副本</td><td class="cmd"><code>@pt</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">2-8</td><td class="num">16</td><td class="title">解除远航副本开通限制</td><td class="type">副本相关</td><td class="disc">全关参数填0</td><td class="cmd"><code>@openadventure 1</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">3-1</td><td class="num">17</td><td class="title">直接进入某副本</td><td class="type">副本相关</td><td class="disc">直接进入某副本，map为副本ID</td><td class="cmd"><code>@call 
+local map=103031
+resmng.propAdventure[map].TimeLimit={}
+resmng.propAdventure[map].Overdue=0
+mprint(gmcmd.table2string(resmng.propAdventure[map].TimeLimit))
+gamesvr.on_create_room(nil,nil,player(_G[&quot;gmid&quot;]),&quot;&quot;,map,&quot;&quot;)
+gamesvr.on_start_adventure(nil,nil, player(_G[&quot;gmid&quot;]))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">3-2</td><td class="num">19</td><td class="title">查看怪物身上的BUFF</td><td class="type">副本相关</td><td class="disc">查看怪物身上的BUFF</td><td class="cmd"><code>@seebuffm</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">3-3</td><td class="num">20</td><td class="title">查看当前场景的怪物</td><td class="type">副本相关</td><td class="disc">查看当前场景的怪物</td><td class="cmd"><code>@mlist</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">3-4</td><td class="num">21</td><td class="title">召唤怪物</td><td class="type">副本相关</td><td class="disc">在副本内召唤怪物</td><td class="cmd"><code>@spm 召唤的怪物ID 数量</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="副本相关"><td class="num">3-5</td><td class="num">22</td><td class="title">去除副本时间限制</td><td class="type">副本相关</td><td class="disc">去除所有限时副本的时间限制</td><td class="cmd"><code>@broadcast gs 1 3 gcall apimng.internal_open_all_adven()</code></td><td class="params"></td><td class="num">是</td></tr>
+<tr data-type="时间相关"><td class="num">3-6</td><td class="num">23</td><td class="title">调整服务器时间</td><td class="type">时间相关</td><td class="disc">调整服务器时间至输入的时间</td><td class="cmd"><code>@call qccmd.timecvt(&quot;2026/11/29 1:51:35&quot;)</code></td><td class="params"></td><td class="num">是</td></tr>
+<tr data-type="时间相关"><td class="num">3-7</td><td class="num">24</td><td class="title">重置躲猫猫周</td><td class="type">时间相关</td><td class="disc">调整完服务器时间后，敲本指令更新躲猫猫</td><td class="cmd"><code>@call activitymng.init_hide_start_end()</code></td><td class="params"></td><td class="num">是</td></tr>
+<tr data-type="时间相关"><td class="num">3-8</td><td class="num">25</td><td class="title">设置服务器时间</td><td class="type">时间相关</td><td class="disc">设置服务器偏移时间，秒为单位</td><td class="cmd"><code>@call c_set_time_offset(时间)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="时间相关"><td class="num">4-1</td><td class="num">26</td><td class="title">设置全服服务器时间</td><td class="type">时间相关</td><td class="disc">设置全服服务器时间</td><td class="cmd"><code>@broadcast gs 1 22 gcall qccmd.timecvt(&quot;2026/11/29 1:51:35&quot;)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="时间宝箱相关"><td class="num">4-2</td><td class="num">27</td><td class="title">领取周奖励</td><td class="type">时间宝箱相关</td><td class="disc">领取周奖励，执行后需要刷新</td><td class="cmd"><code>@call   player(_G[&quot;gmid&quot;]):get_chest_data()
+player(_G[&quot;gmid&quot;]).chest_data_.sunce_cnt_=7
+player(_G[&quot;gmid&quot;]).chest_data_.sunce_reward_=0
+player(_G[&quot;gmid&quot;]).chest_data_.round_cnt_=1
+mprint(gmcmd.table2string(player(_G[&quot;gmid&quot;]).chest_data_))</code></td><td class="params"></td><td class="num">是</td></tr>
+<tr data-type="武魂相关"><td class="num">4-3</td><td class="num">28</td><td class="title">修改星魂碎片数量</td><td class="type">武魂相关</td><td class="disc">修改星魂碎片,9为数量</td><td class="cmd"><code>@call orbmentmng.init_orbment_bag(player(_G[&quot;gmid&quot;]),9)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="武魂相关"><td class="num">4-4</td><td class="num">29</td><td class="title">修改武魂资质</td><td class="type">武魂相关</td><td class="disc">修改武魂的资质，槽位填1.2.3.4，资质填数字，10以上即可
+修改完要封印该武魂再出战！</td><td class="cmd"><code>@call player(_G[&quot;gmid&quot;]).set_int_to_soulball(player(_G[&quot;gmid&quot;]),槽位,资质)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="武魂相关"><td class="num">4-5</td><td class="num">30</td><td class="title">修改武魂等级</td><td class="type">武魂相关</td><td class="disc">修改武魂等级，输入武魂所有槽位和想要的等级。执行完指令后要重新出战该武魂</td><td class="cmd"><code>@slv 槽位 等级</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="武魂相关"><td class="num">4-6</td><td class="num">31</td><td class="title">武魂技能星魂全满</td><td class="type">武魂相关</td><td class="disc">武魂技能星魂全满</td><td class="cmd"><code>@call qccmd.setsoul()</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="武魂相关"><td class="num">4-7</td><td class="num">32</td><td class="title">设置PK等级</td><td class="type">武魂相关</td><td class="disc">设置PK等级，需要刷新游戏</td><td class="cmd"><code>@call player(_G[&quot;gmid&quot;]).pk_level_ = 1</code></td><td class="params"></td><td class="num">是</td></tr>
+<tr data-type="武魂相关"><td class="num">4-8</td><td class="num">33</td><td class="title">能量槽全满</td><td class="type">武魂相关</td><td class="disc">能量槽全满</td><td class="cmd"><code>@ae 40000</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="武魂相关"><td class="num">5-1</td><td class="num">34</td><td class="title">领取决斗王周泰</td><td class="type">武魂相关</td><td class="disc">领取决斗王周泰</td><td class="cmd"><code>@call local player=player(_G[&quot;gmid&quot;])
+player.zhoutai_pkking_data_.fight_will_=100
+player.zhoutai_pkking_data_.reward_status_=1
+activitymng.dispatch_event(&quot;ZHOUTAI_PKKING&quot;, player.player_id_, &quot;show&quot;)
+mprint(gmcmd.table2string(player.zhoutai_pkking_data_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="武魂相关"><td class="num">5-2</td><td class="num">35</td><td class="title">查看玩家当前武魂属性</td><td class="type">武魂相关</td><td class="disc">查看玩家当前武魂属性，需要打开脚本框，输出会显示在脚本框内</td><td class="cmd"><code>@attr_p</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="邮件相关"><td class="num">5-3</td><td class="num">36</td><td class="title">发送邮件</td><td class="type">邮件相关</td><td class="disc">发送邮件，填写角色名和邮件附带的物品ID，其它参数不管</td><td class="cmd"><code>@ssm 角色名 title content 2 1 物品ID 1</code></td><td class="params"></td><td class="num">是</td></tr>
+<tr data-type="城池相关"><td class="num">5-4</td><td class="num">37</td><td class="title">城池重置为未收复</td><td class="type">城池相关</td><td class="disc">城池重置为未收复</td><td class="cmd"><code>@call local player=player(_G[&quot;gmid&quot;])
+unifymng.pset_unify_mask(player,unifymng.U_MASK_NONE)
+player.finish_adventure_[198201]=nil
+player.complete_pass_map_[198201]=nil
+player:add_adventure_list()</code></td><td class="params"></td><td class="num">是</td></tr>
+<tr data-type="城池相关"><td class="num">5-5</td><td class="num">38</td><td class="title">城池建筑重置为1级</td><td class="type">城池相关</td><td class="disc">城池建筑重置为1级</td><td class="cmd"><code>@call unifymng_test.pre_create(player(_G[&quot;gmid&quot;]),true)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="城池相关"><td class="num">5-6</td><td class="num">39</td><td class="title">加城池肉块木材资源</td><td class="type">城池相关</td><td class="disc">加城池资源</td><td class="cmd"><code>@call   
+ local res2add = {
+ [33] =12500,
+ [34] =12500,
+}
+unifymng.padd_res( player(_G[&quot;gmid&quot;]), res2add, false )
+mprint(&quot;ok&quot;)</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="城池相关"><td class="num">5-7</td><td class="num">40</td><td class="title">主城仓库满级</td><td class="type">城池相关</td><td class="disc">主城仓库满级</td><td class="cmd"><code>@call local log1 = 101
+local mu,rou
+local player=player(_G[&quot;gmid&quot;])
+for a = 1, 24 do
+local b = resmng.propUnifyBuilding[log1]
+local c = b.Cost[1]
+rou = c[2]
+c = b.Cost[2]
+mu = c[2]
+log1 = log1 + 1
+local res2add = {[33] = mu,[34] = rou,}
+unifymng.padd_res( player, res2add, false )
+gamesvr.on_unify_up_building(nil,nil,player,1,(a+1))
+unifymng.padd_res( player, res2add, false )
+gamesvr.on_unify_up_building(nil,nil,player,4,(a+1)) 
+end</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="城池相关"><td class="num">5-8</td><td class="num">41</td><td class="title">城墙满级</td><td class="type">城池相关</td><td class="disc">需让主城满级</td><td class="cmd"><code>@call local log = 601
+local shi,rou
+local player=player(_G[&quot;gmid&quot;])
+for a = 1, 24 do
+b=resmng.propUnifyBuilding[log]
+c=b.Cost[2]
+rou=c[2]
+c=b.Cost[1]
+shi=c[2]
+res2add = {[33] = shi,[34] = rou,}
+unifymng.padd_res( player, res2add, false )
+gamesvr.on_unify_up_building(nil,nil,player,6,(a+1))
+log = log + 1
+end</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="城池相关"><td class="num">6-1</td><td class="num">42</td><td class="title">修改城墙损耗，出战和拥有士兵</td><td class="type">城池相关</td><td class="disc">第一个参数是三种兵的拥有数量，第二个参数是损耗百分值</td><td class="cmd"><code>@call local player=player(_G[&quot;gmid&quot;])
+unifymng.pmodify_unify_data(player,[[
+ expedition_data_.own_soldiers_={0,0,0}
+ expedition_data_.durability_=50
+]])
+mprint(gmcmd.table2string(player.unify_data_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="城池相关"><td class="num">6-2</td><td class="num">43</td><td class="title">粮仓石场满级</td><td class="type">城池相关</td><td class="disc">需先让主城满级</td><td class="cmd"><code>@call local log1 = 101
+local mu,rou
+local player=player(_G[&quot;gmid&quot;])
+for a = 1, 24 do
+b=resmng.propUnifyBuilding[log1+100]
+c=b.Cost[1]
+mu=c[2]
+res2add = {[33] = mu,}
+unifymng.padd_res( player, res2add, false )
+gamesvr.on_unify_up_building(nil,nil,player,3,(a+1))
+res2add = { [34] = mu,}
+unifymng.padd_res( player, res2add, false )
+gamesvr.on_unify_up_building(nil,nil,player,2,(a+1))
+log1 = log1 + 1
+end</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="城池相关"><td class="num">6-3</td><td class="num">44</td><td class="title">恢复未参与世界事件状态</td><td class="type">城池相关</td><td class="disc">需要执行后打印出数据</td><td class="cmd"><code>@call local player=player(_G[&quot;gmid&quot;])
+unifymng.pmodify_unify_data(player,[[
+ tower_data_.report_id_=0
+]])
+mprint(gmcmd.table2string(player.unify_data_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="城池相关"><td class="num">6-4</td><td class="num">45</td><td class="title">兵营2满级</td><td class="type">城池相关</td><td class="disc">需先让主城满级</td><td class="cmd"><code>@call local log2 = 500201
+local mu,rou
+local player=player(_G[&quot;gmid&quot;])
+for a = 1, 24 do
+b=resmng.propUnifyBuilding[log2]
+c=b.Cost[1]
+rou=c[2]
+c=b.Cost[2]
+mu=c[2]
+res2add = {[33] = mu,[34] = rou,}
+unifymng.padd_res( player, res2add, false )
+gamesvr.on_unify_up_building(nil,nil,player,5002,(a+1))
+log2 = log2 + 1
+end</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="城池相关"><td class="num">6-5</td><td class="num">46</td><td class="title">兵营3满级</td><td class="type">城池相关</td><td class="disc">需先让主城满级</td><td class="cmd"><code>@call local log2 = 500301
+local mu,rou
+local player=player(_G[&quot;gmid&quot;])
+for a = 1, 24 do
+b=resmng.propUnifyBuilding[log2]
+c=b.Cost[1]
+rou=c[2]
+c=b.Cost[2]
+mu=c[2]
+res2add = {[33] = mu,[34] = rou,}
+unifymng.padd_res( player, res2add, false )
+gamesvr.on_unify_up_building(nil,nil,player,5003,(a+1))
+log2 = log2 + 1
+end</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="BUFF相关"><td class="num">6-6</td><td class="num">48</td><td class="title">给自己加BUFF</td><td class="type">BUFF相关</td><td class="disc">buffid要填</td><td class="cmd"><code>@ab 0 buffid</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="BUFF相关"><td class="num">6-7</td><td class="num">49</td><td class="title">查看BUFF</td><td class="type">BUFF相关</td><td class="disc">查看自己身上的BUFF</td><td class="cmd"><code>@seeb</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="BUFF相关"><td class="num">6-8</td><td class="num">50</td><td class="title">删除BUFF</td><td class="type">BUFF相关</td><td class="disc">删除身上的BUFF，buffid要填 </td><td class="cmd"><code>@delbuff buffid</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="GP相关"><td class="num">7-1</td><td class="num">51</td><td class="title">领取体验GP</td><td class="type">GP相关</td><td class="disc">领取体验GP</td><td class="cmd"><code>@call player_t.buy_one_day_vip(player(_G[&quot;gmid&quot;]))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="GP相关"><td class="num">7-2</td><td class="num">52</td><td class="title">重置GP</td><td class="type">GP相关</td><td class="disc">重置GP</td><td class="cmd"><code>@reset_vip</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="GP相关"><td class="num">7-3</td><td class="num">53</td><td class="title">向前推进GPX天</td><td class="type">GP相关</td><td class="disc">向前推进GP多少天</td><td class="cmd"><code>@adays 1</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="器灵-觉醒相关"><td class="num">7-4</td><td class="num">54</td><td class="title">清空器灵背包</td><td class="type">器灵-觉醒相关</td><td class="disc">清空器灵背包</td><td class="cmd"><code>@call    
+local player = player(_G[&quot;gmid&quot;])
+player.spirit_bag_=nil
+player.spirit_bag_ = spirit_bag_t.new( player.account_ )
+player:add_spirit_bag()
+mprint(gmcmd.table2string(player.spirit_bag_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="器灵-觉醒相关"><td class="num">7-5</td><td class="num">55</td><td class="title">获得特定器灵</td><td class="type">器灵-觉醒相关</td><td class="disc">spirit_list填器灵ID，数量，专属武魂</td><td class="cmd"><code>@call    
+local player = player(_G[&quot;gmid&quot;])
+local num_=1
+local spirit_list = {{{50030300,3,10048}}}
+for k,v in pairs(spirit_list) do
+ player:add_spirit_item_by_list(v, num_, false )
+end
+player:add_spirit_bag()
+mprint(gmcmd.table2string(player.spirit_bag_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="器灵-觉醒相关"><td class="num">7-6</td><td class="num">56</td><td class="title">修改所有器灵触发概率</td><td class="type">器灵-觉醒相关</td><td class="disc">概率为chance/1000</td><td class="cmd"><code>@call   
+local chance=1000
+for k ,v in pairs(resmng.propWeaponGhost) do
+ for i=1,10 do
+  v.ProbList[i]=chance
+  v.CDList[i]=0
+ end
+end
+mprint(gmcmd.table2string(resmng.propWeaponGhost))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="器灵-觉醒相关"><td class="num">7-7</td><td class="num">57</td><td class="title">重置器灵召唤次数</td><td class="type">器灵-觉醒相关</td><td class="disc">重置器灵召唤次数</td><td class="cmd"><code>@call   
+local player=player(_G[&quot;gmid&quot;])
+player.spirit_data_.seek_map_={}
+local ret, spirit_id, spirit_soul = spiritmng.seek_spirit(player,1, 0)
+mprint(gmcmd.table2string(player.spirit_data_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="器灵-觉醒相关"><td class="num">7-8</td><td class="num">58</td><td class="title">增加器灵捕捉活力值</td><td class="type">器灵-觉醒相关</td><td class="disc">增加器灵捕捉活力值</td><td class="cmd"><code>@call  
+local player=player(_G[&quot;gmid&quot;])
+player.spirit_data_.catch_res_=5
+player.spirit_data_.catch_end_tstamp_=0
+player.spirit_data_.catch_tstamp_=0
+player:add_player_spirit_data()
+mprint(gmcmd.table2string(player.spirit_data_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="器灵-觉醒相关"><td class="num">8-1</td><td class="num">59</td><td class="title">获得全部器灵</td><td class="type">器灵-觉醒相关</td><td class="disc">获得全部器灵。Num_是数量，soul_是对应的专属武魂</td><td class="cmd"><code>@call local player = player(_G[&quot;gmid&quot;])
+local num_=1
+local soul_=10073
+player.spirit_bag_=nil
+player.spirit_bag_ = spirit_bag_t.new( player.account_ )
+for k ,v in pairs(resmng.propWeaponGhost) do
+ local spirit_list = {{{v.ID,1,soul_}}}
+ for k,v in pairs(spirit_list) do
+  player:add_spirit_item_by_list(v, num_, false )
+ end
+end
+mprint(gmcmd.table2string(player.spirit_bag_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="器灵-觉醒相关"><td class="num">8-2</td><td class="num">60</td><td class="title">清空孙茹觉醒材料包</td><td class="type">器灵-觉醒相关</td><td class="disc">清空孙茹觉醒材料包</td><td class="cmd"><code>@call 
+local player=player(_G[&quot;gmid&quot;])
+player.awake_bag_.item_list_={}
+mprint(gmcmd.table2string(player.awake_bag_))</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="器灵-觉醒相关"><td class="num">8-3</td><td class="num">61</td><td class="title">获得孙茹觉醒升星材料</td><td class="type">器灵-觉醒相关</td><td class="disc">获得孙茹觉醒升星材料</td><td class="cmd"><code>@call local player=player(_G[&quot;gmid&quot;])
+local awake_items={[510101]=50,[510102]=50,[510103]=50,[510503]=50,[510505]=50,[510506]=50,[510403]=50,[510405]=50,[510406]=50,[510303]=50,[510302]=50,[510301]=50,[510203]=50,[510202]=50,[510201]=50}
+if player:add_awake_item(awake_items,&quot;add awake item&quot;,true) then
+ player:add_awake_item(awake_items,&quot;add awake item&quot;,false)
+ mprint(gmcmd.table2string(player.awake_bag_))
+else
+ mprint(&quot;add_awake_item err!&quot;)
+end</code></td><td class="params"></td><td class="num">否</td></tr>
+<tr data-type="冥界相关"><td class="num">8-4</td><td class="num">62</td><td class="title">修改声望值和魂源珠数量</td><td class="type">冥界相关</td><td class="disc">修改声望值和魂源珠数量</td><td class="cmd"><code>@call  
+local player=player(_G[&quot;gmid&quot;])
+player.hell_map_data_.reputation_=100300
+player.hell_map_data_.exch_coin_=10000
+activitymng.dispatch_event(&quot;HELL_MAP&quot;,player.player_id_,&quot;show&quot;)
+mprint(gmcmd.table2string(player.hell_map_data_))</code></td><td class="params"></td><td class="num">否</td></tr>
+      </tbody>
+    </table>
+    <div class="foot" id="foot">显示 60 / 60 条</div>
+  </div>
+</div>
+<script>
+(function(){
+  var q=document.getElementById('q'), t=document.getElementById('type'),
+      rows=[].slice.call(document.querySelectorAll('#tbl tbody tr')), foot=document.getElementById('foot');
+  function apply(){
+    var s=q.value.trim().toLowerCase(), ty=t.value, n=0;
+    rows.forEach(function(r){
+      var ok=(!ty||r.getAttribute('data-type')===ty)&&(!s||r.textContent.toLowerCase().indexOf(s)>=0);
+      r.style.display=ok?'':'none'; if(ok)n++;
+    });
+    foot.textContent='显示 '+n+' / '+rows.length+' 条';
+  }
+  q.addEventListener('input',apply); t.addEventListener('change',apply);
+})();
+</script>
+</body>
+</html>

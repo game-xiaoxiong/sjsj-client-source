@@ -1,0 +1,15 @@
+package
+{
+   import flash.display.BitmapData;
+   
+   [Embed(source="/_assets/9_catch_cat_bazhuayu.png")]
+   public dynamic class catch_cat_bazhuayu extends BitmapData
+   {
+      
+      public function catch_cat_bazhuayu(param1:int = 60, param2:int = 60)
+      {
+         super(param1,param2);
+      }
+   }
+}
+

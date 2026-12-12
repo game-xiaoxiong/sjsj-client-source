@@ -1,0 +1,31 @@
+package
+{
+   import flash.display.MovieClip;
+   import flash.display.SimpleButton;
+   import flash.text.TextField;
+   
+   [Embed(source="/_assets/assets.swf", symbol="symbol343")]
+   public dynamic class SJ_Instance_FollowView_Normal extends MovieClip
+   {
+      
+      public var fla_textInstanceName:TextField;
+      
+      public var fla_btnExit:SimpleButton;
+      
+      public var fla_textHit:TextField;
+      
+      public var fla_mcTDInfo:MovieClip;
+      
+      public var fla_textMonster:TextField;
+      
+      public var fla_textBoss:TextField;
+      
+      public var fla_textTime:TextField;
+      
+      public function SJ_Instance_FollowView_Normal()
+      {
+         super();
+      }
+   }
+}
+

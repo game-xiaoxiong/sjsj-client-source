@@ -1,0 +1,556 @@
+怪物受伤与角色 Buff —— 后续咨询上下文索引
+============================================================
+分析日期：2026-10-16
+仓库：sj-source
+源码快照 HEAD：d797061f787dbc70785dfbcbe09d114f6619c9ea
+配套可视化文档：battle-buff-flow.html（同目录，无外部依赖）
+分析方式：客户端 ActionScript 源码静态阅读、调用引用与协议注册核对。
+未进行战斗运行、抓包或服务端公式验证。
+
+【下次咨询的使用方式】
+先读取本文件，将其作为已有链路知识；现有问题若可由这里回答，无需重新全仓扫描。
+如需修改代码、核实新分支或源码已变化，只针对下面列出的文件与函数补充读取。
+行号仅对应本次快照；以类名、函数名定位为准。
+本文件是两条链路的知识索引，不代表已经审计仓库所有功能或所有 Buff。
+
+【路径约定】
+M = main/scripts/scripts/
+I = sj_include/scripts/scripts/
+下面的 M、I 是为阅读简写，不是磁盘中的真实目录名。
+C→S = 客户端发送给服务器；S→C = 服务器下发给客户端。
+
+一、关键结论
+------------------------------------------------------------
+1. 本地碰撞筛选产生候选命中列表，通过网络上报；不要把本地碰撞直接等同于最终伤害结算。
+2. AttackControl.playerAttackMonster 最终直接用服务器 finalHP 写入怪物 HP。
+3. 飞行物和怪物互攻分支不完全相同：本地先扣减，再按特定条件采用 finalHP。
+4. 数据落地与受击表现分阶段；飘字、受击动作可与伤害延迟计时器同步。
+5. Buff 三类入口：服务器下发、本地直接 addBuff、IClientBuff 的 addClientBuff。
+6. addBuff / addClientBuff 本身不会自动发送网络请求。
+7. Buff 配置 ID 与容器键不是同一概念：AbsBuff.id 返回 data.group；groupId 默认回退原始 ID。
+8. Buff.blockHurtAct 同时用于候选过滤与动作阶段检查，不能统称为撤销服务器伤害。
+9. 服务端内部命中复核、伤害公式、触发概率、叠加判定没有在本次客户端源码中确认。
+10. 怪物攻击玩家与玩家攻击怪物方向相反：客户端不报命中列表，只发施法意图(1332)，
+    命中与伤害全部由服务器计算后经 36866 下发（详见第十节）。
+
+二、怪物受伤主调用链
+------------------------------------------------------------
+2.1 释放阶段
+SkillMeActControl 发起技能动作并监听命中事件
+  → StateSkillRelease
+  → MessageControl.sendSkillCMD
+  → Global.g_NetEvents 的 GAME_PLAY_THROW
+  → NetEventManager.playerThrowHandler
+  → fight.Send.playThrow
+  → [C→S 1282] 释放技能消息
+
+StateSkillRelease.checkHitTest 在 hitDelay 到达时派发 startHistest。
+SkillMeActControl 的监听回调进入 startHitTest
+  → SkillHitTestControl.skillHitTestNow。
+部分技能完成路径也会根据 castByServer 等条件派发该事件，不能一概当作同一计时入口。
+
+2.2 直接技能本地检测
+SkillHitTestControl.skillHitTestNow(role, skill)
+  → 根据 targetType、施法者阵营从 HitTestCampManage 取目标集合
+     敌方 / 友方 / 自身 / 中立；targetType=4 会按角色类型转换。
+  → testSkillHurtRoles
+     排除当前玩家 ID、不可打倒地目标、Buff.blockHurtAct(null) 阻挡、部分玩家硬直帧、死亡等。
+     具体条件与目标种类有关，不能据此宣称所有自施法 Buff 都由碰撞流程获取。
+  → skillHitTest
+     hitTestMethod=1：HitTestMath.testSkillCube
+     hitTestMethod=2：HitTestMath.testSkillCircle
+     其他未实现模式返回 false。
+  → 收集目标 ID、位置、范围、动作状态。
+  → 命中角色或中立物件列表非空
+  → MessageControl.sendSkillHitTestNowMsg
+  → GAME_PLAY_ATTACT
+  → NetEventManager.playerAttactHandler
+  → fight.Send.playerAttack
+  → [C→S 36864]
+
+Send.playerAttack 对角色与场景物件列表总数限制为最多 20。
+未通过状态过滤或几何检测的目标不加入该次列表。
+
+2.3 飞行物本地检测
+SkillHitTestControl.bulletHitTestNow(shoot)
+  → throwSubItem>0 时转为子飞行物唤醒路径并返回。
+  → 根据 hitType 和阵营选敌方 / 友方 / 自身 / 中立集合。
+  → testBulletHitRoles
+     检查死亡、倒地可攻击性、Buff 阻挡、玩家部分硬直状态。
+     存在 param3 特殊模式和 canAtkUpBuff 例外。
+  → bulletHitTest
+     hitTestMode=1：HitTestMath.testBulletCube；其他未实现模式 false。
+  → attackOne 等规则限制列表，并处理部分连招 / 后续技能关联。
+  → MessageControl.sendBulletHitTestNowMsg
+  → GAME_FLY_HIT
+  → NetEventManager.flyItemHitAttactHandler
+  → fight.Send.flyItemHitAttack
+  → [C→S 1304]
+
+Send.flyItemHitAttack 检查发射者存在且未死亡，总目标数最多 20。
+bulletHitTestNowFrame 还处理飞行物互碰：sendFlyItemAttackFlyItem [C→S 36880]。
+
+2.4 服务器结果接收
+fight.CallbackReceiver.initRegesters 使用 Gateway.register 绑定：
+  36865 → playerAttackMonster
+  36872 → flyItemHit
+  36875 → monsterAttackMonster
+  36867 → playerAttackPlayer（该解析函数也可按目标 ID 进入攻击怪物处理）
+
+A. 玩家直接攻击怪物：
+[S→C 36865]
+  → CallbackReceiver.playerAttackMonster
+     解析攻击者、技能、方向、攻击者 HP/MP、命中列表、目标伤害、目标 finalHP、动作、暴击、位移等。
+     目标 ID<0 走怪物；其他目标走玩家。
+     更新伤害延迟消息状态，按结果记录伤害统计。
+  → AttackControl.playerAttackMonster
+     目标不存在或已死亡则返回；攻击者不存在则返回；读取技能配置。
+     攻击者存在伤害延迟 Buff 时可能克隆并调整技能 damageDelay。
+     普通怪位置 / 初次受击喊话处理；Boss 受击反馈。
+     生成 HurtData，设置攻击者、受击者、伤害、暴击、动作、位移、finalHP 等。
+     虽先算旧 HP - 伤害，但最终无条件 _loc13_ = param2，即采用服务器 finalHP。
+     finalHP<=0 时设置死亡动作 10 与 isDead，普通怪 onDeath 或 Boss 移除。
+  → HurtActControl.addHurtData
+  → 更新角色面板、部分后续技能锁定时间。
+
+B. 飞行物命中：
+[S→C 36872] → CallbackReceiver.flyItemHit → AttackControl.flyItemHit
+  查找飞行物与目标，生成 HurtData，标记飞行物命中过目标。
+  HP 基于旧 HP - 下发伤害；锁血或扣至零但 finalHP>0 等条件改用 finalHP。
+  更新 MP，按 finalHP 处理死亡、清理 Buff、Boss/普通怪表现。
+  → HurtActControl.addBulletHurtData。
+
+C. 怪物攻击怪物（含部分召唤怪链路）：
+[S→C 36875] → CallbackReceiver.monsterAttackMonster → AttackControl.monsterAttackMonster
+  设置位置、扣减 HP/MP，生成 HurtData。
+  锁血或扣至零但 finalHP>0 时采用 finalHP；finalHP<=0 时 onDeath。
+  → HurtActControl.addHurtData。
+  此分支的死亡标记和血量覆盖策略不能直接套用 A 分支描述。
+
+D. 未命中 / 未生效：
+战斗结果中的相应列表 → noBefallAttack / noHitAttack，按结果码播放反馈。
+当前可见结果码 -13、-9 分别关联不同命中特效；未将其扩展解释为完整服务端规则。
+
+2.5 受击表现分派
+HurtActControl.addHurtData：
+  m_hurterAction=-2 → NoHurtAct
+  m_hurterAction=-1 → HurtActSupper
+  其他：玩家 ID>0 → HurtActNormal；怪物 → HurtActMonster。
+HurtActControl.addBulletHurtData：
+  -2 → NoHurtAct；-1 → HurtActBulletSuper；其他 → HurtActBullet。
+
+HurtActMonster.act
+  → 检查 SkillDamageDelayTimer
+  → 等待对应超时 / 受击停顿事件或直接执行
+  → effectRole / showNumber：死亡效果、Buff 清理、飘字、命中特效、音效等
+  → actRole：检查 blockHurtAct，处理技能中断、跳跃、受击动作等
+  → TweenControl 驱动受击位移与完成。
+展示的分段伤害可从总伤害按 damageDelay 分配；不是每段重新计算服务端公式。
+
+2.6 持续伤害旁路
+BuffChangeHPMPConstant 在 Buff 生命周期中按 interval 更新 HP / MP 并显示飘字。
+这不是重新执行直接技能碰撞和 36864 命中列表上报。
+类型 3/4 为持续 HP/MP；类型 66 在 BuffControl 工厂中仅为怪物创建此实现。
+
+三、角色获取 Buff 调用链
+------------------------------------------------------------
+3.1 服务器新增与同步
+全部入口位于 M/net/protocol/fight/CallbackReceiver.as：
+  [S→C 1298] playBringBuff
+    解析目标 ID 和 Buff 列表，读取 Buff ID、时间、附加整数数组、施加者、changeValue、皮肤。
+    附加整数数组在当前解析实现中被读取但没有传入 addBuff。
+    → BuffControl.addBuff(id, roleId, 0, 1, time, senderId, changeValue, skinId)
+  [S→C 1311] updateBuffMeToMe
+    只在目标为当前玩家时 addBuff，最后更新本人 UI。
+  [S→C 1308] switchBuffAllToMe
+    遍历角色列表，仅对非当前玩家执行 addBuff。
+    不要仅凭函数名解释为向本人添加所有 Buff；以条件为准。
+  [S→C 1309] updateNoviceBuffToOther
+    解析其他角色 Buff 后 addBuff，effectValue 使用 0。
+
+3.2 本地直接调用通用入口
+  ObstacleMonsterController：障碍物相关效果。
+  HurtActNormal / HurtActBullet：部分受击保护，示例 Buff 701。
+  TravelerControll：部分旅行者相关逻辑，示例 61212、7015。
+  RoleMonsterControl：怪物保护，示例 702。
+这些是当前扫描到的业务调用位置；并非所有调用都会走网络。
+
+3.3 纯客户端入口
+BuffControl.addClientBuff(buff, roleId)
+  → 必须实现 IClientBuff，否则返回。
+  → 查玩家 / 怪物；找不到时尝试观战玩家列表。
+  → 必要时创建 BuffContainer 并注册 TweenControl。
+  → BuffContainer.addBuff。
+常见类位于 M/control/buff/client/，涉及引导、拖动、观战、行为限制。
+
+3.4 通用 Buff 初始化
+BuffControl.addBuff(id, effectRoleId, propertyId, effectValue, time,
+                    senderId=0, changeValue=0, skinId=0)
+  → Buff 7016 直接返回。
+  → 目标 ID>0 查玩家，否则查怪物；目标不存在或 HP<=0 返回。
+  → 无容器时 new BuffContainer，并注册 TweenControl。
+  → buffContainer.disperseBuff(id)。
+  → DataSkillControl.readBuffCFG(id) 获取配置克隆。
+  → 写入 effectRoleID / senderId / effectPropertyID / effectValue / time / changeValue / skinId。
+  → getBuffByType(type, data) 创建实例；结果 null 则返回。
+  → buffContainer.addBuff(instance)。
+  → 对本人检查 DelayEvent 与按键状态；对部分施加给敌方的 Buff 更新后续技能锁定。
+
+readBuffCFG：
+  缓存命中时克隆；否则从 Global.g_ResourcesManager.getResXMLObject(constCFG.BUFF) 取条目。
+  读取 buffType、values / valuesPlayer、time、interval、效果、scope、DelayEvent、check 等。
+  time / interval 等配置时间转换为毫秒。
+  groupId 为空或首项为 0：groupArr=[id]，group=id。
+  否则 groupArr 为配置数组，group 为首项。
+  配置不存在时返回 null；调用方 addBuff 立即访问其字段，未见显式空配置保护。
+根目录 propBuff.json / csv、buffExcel.xlsx 是相关数据资料，但本次未证实其与运行时资源逐项完全一致。
+
+3.5 类型分派示例（非完整枚举）
+  1/2 → BuffChangeHPMPNow；3/4 → BuffChangeHPMPConstant
+  5/39 → BuffChangeProperty；7 → BuffInvincible
+  8/67 → 根据 actId 选择 BuffSuper 或 BuffBladestorm
+  9 → BuffRestrictAction；10 → BuffRestrictSkill
+  11 → BuffRestricMoveJump；24 → BuffChangeSpeed
+  27 → BuffDamageDelay；28 → BuffHiding；31 → BuffLockHPMP
+  32 → BuffChangeModel；33 → BuffCommon；36 → BuffNotreduceHP
+  66 → 仅 effectRoleID<0 时创建 BuffChangeHPMPConstant。
+完整类型映射：BuffControl.getBuffByType（约 272—426 行）。
+不能仅凭类名推断其完整数值效果；例如 BuffChangeProperty 本次看到的实现主要设置表现与刷新 UI。
+
+3.6 容器生效与覆盖
+BuffContainer.addBuff(instance)
+  → 读取 clearBuffArr，对已有互斥实例 disperse + removeBuff。
+  → m_buffs[instance.id] = instance。
+  → resetBuffEffects，设置添加序号，监听 complete。
+  → 刷新角色信息，按需重新检查锁血与受击特效。
+AbsBuff.id 返回 data.group；clearBuffArr 返回 data.groupArr。
+具体 Buff 的部分效果在构造 / init 阶段就发生，resetBuffEffects 不是所有效果唯一入口。
+AbsBuff.resetBuffEffects 负责重新关联数据和设置特效、颜色、描边。
+
+3.7 生命周期、更新与移除
+TweenControl → BuffContainer.refresh(delta) → 每个 Buff.refresh(delta)。
+基础类 AbsBuff：
+  time=-1000 时构造中标记 m_noTime；refresh 在此模式下直接返回。
+  普通 Buff time-=delta，到期 onComplete 并派发 complete。
+  check 配置可按 HP / MP 条件结束，标记 m_completeByCheck。
+  容器收到 complete → removeBuff → destroy。
+具体子类可实现周期效果与额外收尾，不能把基础类行为当作全部类型的完整行为。
+
+[S→C 1340] updateBuff：
+  查目标和容器 → getBuffById → 当前实现更新 data.time。
+[S→C 1299] removeBuff：
+  读取目标 ID、原始 Buff ID、附加整数数组。
+  readBuffCFG 得到 group → BuffControl.removeBuff(roleId, group, array)。
+  持续 HP/MP Buff 可调用 checkLeftTimes(array[0]) 补算。
+  destroy 清理具体效果，容器重新检查锁血、受击特效等。
+本地 disperseBuff：调用 disperse / destroy 后删除实例，刷新相关 UI。
+死亡或场景清理可能销毁整个容器；切图按 scope 清理，具体循环实现须针对问题核实。
+
+3.8 Buff 主动网络请求
+KeyControl.changeQEBuff
+  → 状态检查，按当前 Buff 算 Q/E 切换序号
+  → Send.sendPlayerChangeBuff(index)
+  → [C→S 1345]；后续具体结果由服务器同步。
+BuffControl.checkDelayBuff
+  → 遍历已有 Buff 的 DelayEvent，结合对应按键状态触发
+  → Send.sendDelayBuff(data.id, eventParam)
+  → [C→S 1339]。
+addBuff 为本人添加后也可能检查该延迟事件；不能因此说所有添加都会发包。
+
+四、协议速查（fight 命名空间）
+------------------------------------------------------------
+方向   编号    Send / CallbackReceiver 函数          作用
+C→S   1282    playThrow                              技能释放
+C→S   36864   playerAttack                           直接技能命中候选
+C→S   1304    flyItemHitAttack                       飞行物命中候选
+S→C   36865   playerAttackMonster                    玩家攻击结果
+S→C   36872   flyItemHit                             飞行物命中结果
+S→C   36875   monsterAttackMonster                   怪物互攻结果
+S→C   36867   playerAttackPlayer                     玩家攻击结果另一入口
+S→C   1298    playBringBuff                          新增 / 携带 Buff
+S→C   1311    updateBuffMeToMe                       本人 Buff 同步
+S→C   1308    switchBuffAllToMe                      非本人角色批量同步
+S→C   1309    updateNoviceBuffToOther                其他角色 Buff 同步
+S→C   1340    updateBuff                             更新已有 Buff 时间
+S→C   1299    removeBuff                             按配置 group 移除
+C→S   1345    sendPlayerChangeBuff                   切换序号请求
+C→S   1339    sendDelayBuff                          延迟 Buff 事件
+
+外围已确认的接口定义：
+  C→S 36868 sendPlayerAttackPrepare，技能准备。
+  C→S 36880 sendFlyItemAttackFlyItem，飞行物互碰。
+  C→S 1321 plug_in_add_buff，已见定义，未确认常规业务入口。
+  C→S 36885 sendBuffDisappear，已见定义，未确认常规业务入口。
+不能仅凭 Send 中存在函数，就认定其在主链或在到期时自动调用。
+
+五、源码定位索引
+------------------------------------------------------------
+M/control/player/me/SkillMeActControl.as
+  710 listenSkillHitTest；约 730 回调；733 startHitTest。
+M/control/skill/state/StateSkillRelease.as
+  99 sendSkillCMD；121 checkHitTest；131 checkComplete。
+M/control/skill/SkillHitTestControl.as
+  46 skillHitTestNow；98 bulletHitTestNowFrame；173 bulletHitTestNow。
+  308 testBulletHitRoles；341 bulletHitTest；353 testSkillHurtRoles；386 skillHitTest。
+M/control/MessageControl.as
+  67 sendBuffPos（空实现）；82 sendSkillPrepare；129 sendSkillCMD。
+M/control/events/NetEventManager.as
+  27 事件注册；64 playerThrowHandler；69 playerAttactHandler；74 flyItemHitAttactHandler。
+M/net/protocol/fight/Send.as
+  33 准备；40 playThrow；129 playerAttack；222 flyItemHitAttack。
+  305 飞行物互碰；345 plug_in_add_buff；352 sendDelayBuff。
+  373 sendPlayerChangeBuff；394 sendBuffDisappear。
+M/net/protocol/fight/CallbackReceiver.as
+  66 initRegesters；约 479 playerAttackPlayer；582 playerAttackMonster。
+  713 monsterAttackMonster；837 flyItemHit。
+  990 removeBuff；1004 playBringBuff；1042 updateBuff。
+  1154 updateBuffMeToMe；1190 switchBuffAllToMe；1238 updateNoviceBuffToOther。
+M/control/player/AttackControl.as
+  117 flyItemHit；382 playerAttackMonster；529 monsterAttackMonster。
+  622 killAllMonster；636 killMonsterFly；678 noBefallAttack；722 noHitAttack。
+M/control/hurt/HurtActControl.as
+  55 addHurtData；180 addBulletHurtData。
+M/control/hurt/act/HurtActMonster.as
+  101 act；106 延迟协调；140 effectRole；166 showNumber；200 actRole。
+M/control/buff/BuffControl.as
+  87 disperseBuff；105 removeBuff；127 addClientBuff；162 addBuff。
+  259 removeRoleBuffContainer；272 getBuffByType；463 checkDelayBuff。
+M/control/buff/container/BuffContainer.as
+  59 addBuff；99 removeBuff；138 disperseBuff；187 blockHurtAct。
+  351 refresh；404 clear；417 destroy；441 clearBuffWhenSwitchMap。
+M/control/buff/AbsBuff.as
+  68 构造；80 initDatas；124 resetBuffEffects；225 refresh。
+  286 destroy；368 id / group；约 377 clearBuffArr。
+I/control/data/DataSkillControl.as
+  1314 readBuffCFG；1411 groupId 解析。
+M/control/buff/server/BuffChangeHPMPConstant.as
+  46 setChange；89 onComplete；140 checkLeftTimes；162 effectAct。
+M/control/KeyControl.as
+  265 changeQEBuff；294 切换发送；304 延迟 Buff 按键检查。
+M/control/obstacleMonster/ObstacleMonsterController.as
+  约 310—352 本地效果 / Buff 添加。
+M/func/traveler/TravelerControll.as
+  944、1127、1133 本地 Buff 添加。
+M/control/player/RoleMonsterControl.as
+  155、260 本地怪物保护 Buff 添加。
+
+六、已发现的实现细节与未验证点
+------------------------------------------------------------
+1. AttackControl.playerAttackMonster 中 MP 扣减出现两次（约 447、503 行）。
+   这是源码现象，不是已验证的运行缺陷；后续查 MP 异常时优先核对。
+2. BuffControl.addBuff 首次 disperseBuff 使用传入的配置 id，容器键则可能为 group。
+   后续 BuffContainer.addBuff 还会按 groupArr 清互斥；排查覆盖 / 残留应同时看两步。
+3. MessageControl.sendBuffPos 当前为空，即使若干 Buff 类调用它，也不算实际网络交互。
+4. GirlBuffControl.addBuffToPlayer 当前为空，不能作为有效 Buff 添加来源。
+5. CallbackReceiver 中 bioBuffEnd / playDisappear 等有函数定义，但本次查看的
+   initRegesters 未注册它们；不要把它们标成已确认生效的协议入口。
+6. 切图清理的 scope 规则、循环边界、所有子类 destroy 的恢复逻辑尚未逐类验证。
+7. 属性类 Buff 的表现更新不能等同于在客户端完成所有攻击 / 防御属性结算。
+8. 未执行服务端源码分析、运行测试或抓包，不能给出服务端完整公式与概率结论。
+
+七、后续问题的最小阅读范围
+------------------------------------------------------------
+命中范围不正确：SkillHitTestControl + HitTestMath + 技能/飞行物配置。
+怪物掉血不正确：fight.CallbackReceiver → AttackControl 对应来源分支。
+受击动作/飘字延迟：HurtActControl + 对应 act + SkillDamageDelayTimer。
+Buff 获取缺失：下发协议 → BuffControl.addBuff 前置返回 → getBuffByType。
+Buff 叠加/覆盖：readBuffCFG.groupArr/group → AbsBuff.id → BuffContainer.addBuff。
+Buff 到期/残留：AbsBuff.refresh + 具体子类 onComplete/destroy + 容器移除。
+Q/E 切换/延迟触发：KeyControl.changeQEBuff / BuffControl.checkDelayBuff + Send。
+持续伤害/回血：BuffChangeHPMPConstant + 下发 changeValue + interval / 剩余次数。
+
+建议下次提问附言：
+“先读取 battle-buff-context.txt，沿已有链路定位；只补读与本问题相关的源码。”
+
+八、补充扫描：Buff 入口的具体触发场景
+------------------------------------------------------------
+证据分级：实际调用 = 前端已见触发条件和添加语句；请求 = 已确认发包但不保证服务器必定加 Buff；
+同步 = 已确认接收入口，不能只凭函数名还原登录/切图等服务端时机。
+
+8.1 服务器相关
+1. Q/E 切换特定武魂状态：KeyControl.changeQEBuff:265，按 keyBuff 当前序号循环切换，
+   sendPlayerChangeBuff:1345。证据为请求，具体返回 Buff 由服务器决定。
+2. 配有 cdAddBuff 的技能冷却归零：SkillActControl.skillCoolTimeRefur:901—946，
+   sendPlayerSkillCdDown:1346；checkMeSkillCdAddBuff:2797 也检查指定技能已就绪且目标 Buff 不存在。
+   证据为请求，不是本地 addBuff；并非所有技能冷却都会请求。
+3. 已持有配置 DelayEvent 的 Buff，按 J 等检查入口触发：KeyControl:302—305，
+   BuffControl.checkDelayBuff:463 → sendDelayBuff:1339。可能是已有状态的事件处理，不能一概当作新 Buff。
+4. 收到 1298 playBringBuff：为指定角色新增/替换下发 Buff，包含施加者与持续时间等信息。
+   技能/战斗导致的状态可由这一通用入口承接，但前端接收函数不能单独证明具体技能、道具、概率。
+5. 收到 1311 本人状态同步、1308 非本人批量同步、1309 其他角色同步：恢复/展示下发的 Buff 列表。
+   不能仅根据这些名字断言一定是在登录、复活或进入视野时发送。
+
+8.2 本地通用 addBuff 的实际调用
+1. PK 玩家倒地/受击恢复保护：HurtActNormal:330—355、HurtActBullet:311—331。
+   满足 PK、玩家 ID、动作转换条件后，恢复完成时 addBuff(701, roleId, ..., 500)。
+   配置名“无敌”；不是每次受击都添加。BuffInvincible.init:28 设置 blockHurtAct。
+2. 怪物等待出场/出场保护：RoleMonsterControl:257—260 对有出场动作的普通怪先加 702，
+   初始时间 1000000ms；收到出现处理后 :139—165 按 noHurtTime 重加或移除。
+   配置名“怪物起身无敌”，实际此调用场景是出场保护；本地入口也可由网络消息间接驱动。
+3. 跑酷障碍物/效果物碰撞：ObstacleMonsterController:285—288 → takeEffect:308。
+   effect[0]=2 添加 effect[1] 指定的 Buff；[0]=4 设置 noHurtTime 并加 12160，
+   配置名“放大-无敌”。不要仅凭名称推断全部服务端战斗效果。
+4. 旅行者庇护表现：TravelerControll.isShowShieldEffect:940—945，iShieldStatus=2/3 时，
+   本地加 61212 持续 100ms；配置名“伤害减免(庇护)”。不能据此说减伤权威值在本地计算。
+5. CHANGE_TRAVELER 事件：TravelerControll:120 注册，onTravelChange:1120 设置动作 12、
+   同步移动并添加 7015 持续 500ms；配置名“强制倒地(庇护用)”。onTestBuff 是测试入口，不算常规玩法。
+配置名称佐证：根目录 propBuff.csv:65、66、151、253、606；实际持续时间优先看调用传参。
+
+8.3 本地 addClientBuff 的实际调用
+1. 打开剧情/引导面板：StoryPanel.initBuff:125 → BuffLimitNewGuideAll。
+2. 打开副本地图对话：MapDialogControl:103—113 → BuffLimitInstanceDialog，并 stopScence；关闭时移除。
+3. 拖动物品：AbsStateMouse:78—97 满足可移动对象条件时添加 draggingBuff。
+4. PK 准备阶段：CompeteModule.receivePrepare:295—305 → addClientBuff:222 → BuffLimitActionWhenPK。
+   观战另有 addAudienceBuff:229 → BuffLimitActionWhenAudience。
+5. 本人部分飞行物存在期间：Bullet:239—255，blockAction 或 blockAttackAction 添加 BuffLimitAllAction；
+   后者调用 setBlockCastSkill(false)，并不是所有操作均禁用。
+
+8.4 新发现的容易误判的入口
+RolePlayerControl:320/409 创建 BuffElement 并调用 addClientBuff，
+但 BuffElement 只 implements IBuff，AbsBuff 也未 implements IClientBuff；
+BuffControl.addClientBuff:130 的类型检查会直接返回。因此不能把该调用位置当作已成功入容器的场景。
+这再次说明 control/buff/server 目录名不能单独证明实例来自服务器下发。
+
+九、直调 addBuff 是否产生实际效果（5 个已验证用例）
+效果判定链：调用点 → propBuff.csv 的 buffType → getBuffByType 映射的类 → 类构造/refresh
+里真正改变的字段或状态。addBuff 入口本身不产生任何效果；不传协议。
+生效前提：readBuffCFG 配置存在（否则 null 直接 NPE，无空配置保护）、buffType 有对应
+实现类（未知 type → getBuffByType 返回 null → 静默 return）、目标在容器中且 HP>0。
+
+用例 1：701 无敌（PK 倒地恢复起身，500ms）
+调用：HurtActNormal.as:342 / HurtActBullet.as:331，倒地恢复动作转换完成后添加。
+配置：propBuff.csv:65，buffType=7 → BuffInvincible。
+类效果：构造时 m_blockHurtAct = true（BuffInvincible.as:28），id 非 7011 时附加红色
+发光滤镜。
+实际影响（3 处消费，全部是真实玩法逻辑）：
+- SkillHitTestControl.as:363 把 blockHurtAct 的目标从本地命中候选列表剔除 → 本客户端
+  在 500ms 内不会把该目标写进 playerAttack 命中列表 → 服务器收不到 → 打不中；
+  子弹分支 :318 有豁免（param3==1 特殊模式、canAtkUpBuff）。
+- HurtActNormal.as:219 / HurtActBullet.as:225 / HurtActMonster.as:218：收到服务器伤害时
+  跳过 killSkillWhenHurtByOtherRole、removeBulletByHurt、forceRemoveJumpUpAndDown →
+  不被打断技能/不被强制位移；:236 另有 blockKeyMove 分支处理半空强制下落。
+- MonsterSkillAIManager.as:43：怪物 AI 不选中 blockHurtAct 的玩家当目标。
+结论：有实际效果，且是客户端层面的免命中/免硬直；不改变服务器 HP 结算。
+旁证：BuffContainer.blockHurtAct:187 遍历聚合；AbsBuff.as:390 默认返回 m_blockHurtAct。
+
+用例 2：702 怪物出场保护
+调用：RoleMonsterControl.as:257 先加 1000000ms 占位；:139 出场处理按 noHurtTime 重加或移除。
+配置：propBuff.csv:66，buffType=7 → 同用例 1，BuffInvincible。
+实际影响：出场期间该怪被本地命中列表过滤（SkillHitTestControl:363），怪物 AI 与受击
+硬直同上；等待期 1000000ms 只是“出场协议未回前不失效”的哨兵值。
+结论：有实际效果，机制与 701 完全同一条 blockHurtAct 链。
+
+用例 3：7015 强制倒地（庇护用）
+调用：TravelerControll.as:1127（CHANGE_TRAVELER 事件），500ms。
+配置：propBuff.csv:151，buffType=38 → BuffDamageFloor。
+类效果：BuffDamageFloor.refresh:18 每帧把 m_roleData.actID 强制为 12（倒地），除非已是 13。
+实际影响：受击者被钉在倒地姿态；SkillHitTestControl.as:361 跳过 actID==12 的目标
+（除非技能 canHitGround）→ 倒地期间本地打不中。actID 被其他系统改掉的下一帧又被拉回 12。
+结论：有实际效果（强制状态 + 连带的命中过滤），destroy 无特殊恢复逻辑，靠其他系统接管。
+
+用例 4：12160 放大-无敌（跑酷保护效果物）
+调用：ObstacleMonsterController.as:352（effect[0]==4 时）。
+配置：propBuff.csv:253，buffType=27 → BuffDamageDelay，values="50,200,500,700"。
+类效果：m_damageDelay = true；创建 3 个 Player4Buffer 残影（BuffDamageDelay.as:33—83），
+refresh 按 buff27Color[0] 间隔推进残影。
+实际影响：AttackControl.playerAttackMonster:410 检查攻击者 buffContainer.damageDelay()，
+为 true 时克隆 SkillData 并把 buff values 写入 damageDelay 段 → 伤害显示按 50/200/500/700
+拆段经 SkillDamageDelayTimer 分段播放；受击侧子弹/怪物攻击分支不检查该标记。
+注意：配置名含“无敌”但类里没有 blockHurtAct，不提供免伤；HP 终值仍以服务器为准。
+结论：有实际效果，但只影响输出伤害的表现节奏 + 残影，不改变伤害数值。
+
+用例 5：61212 伤害减免（庇护）
+调用：TravelerControll.as:944（盾状态 2/3），100ms。
+配置：propBuff.csv:606，buffType=26 → BuffCustom。
+类效果：BuffCustom 只调 setStroke + setEffectAction（BuffCustom.as:16—20）；该条配置
+stroke=0，仅注册一个带图标的短时 Buff 条目。类里没有任何伤害计算、没有 m_blockHurtAct。
+实际减伤不在客户端：TravelerControll.culShieldVal:949—1005 计算护盾值只用于判断是否发
+TravelerSend.requestWalkerShieldActive（1284/1285）请求服务器激活庇护；真正减免由服务器
+执行，iShieldStatus 由服务器返回（TravelerControll.as:36）。
+结论：客户端直调的 61212 是表现/标记，不是减伤本体；名称与实现不一致，勿凭名称推断。
+
+总结论
+- 直调 addBuff 可以产生真实且可验证的本地玩法效果（701/702 免命中免硬直、7015 强制倒地、
+  12160 伤害分段），但全部不越过服务器权威：最终 HP、是否真免伤由服务器决定。
+- 也有直调进来只是表现层的情况（61212）。“直接调用”不能作为“有战斗效果”的判据，
+  必须落到 getBuffByType 映射的具体类去看构造和 override。
+- 消费点速查：blockHurtAct → SkillHitTestControl:318/363、HurtAct*:218/219/225、
+  MonsterSkillAIManager:43；damageDelay → AttackControl:410；actID 强制 →
+  SkillHitTestControl:361（actID==12 过滤）。
+
+十、怪物攻击玩家主调用链
+与玩家攻击怪物的关键差异：客户端不上报命中列表。客户端只发“怪物施法”(1332)，
+服务器自己算命中并把结果（含被击玩家列表、finalHP、未命中列表）整包回给 36866。
+
+10.1 客户端 AI 决策（仅 clientAI 怪物在本地驱动出招）
+- 调度：MoveAllPlayerControl.as:807—822，怪物移动帧里满足 clientAI=true、
+  curSkillID==0、actID 为 1/2/3、canCheckAttack 时间门通过时调 checkAttack。
+- 目标预检：MonsterSkillAIManager.checkAttack:29—53，要求 GameData.me.HP>0、
+  me.actID != 12、me 无 blockHurtAct（:43，玩家无敌时 AI 不选打）。
+- 选招：checkCastSkill:55—119。AI_ATTACK_STATE 走 comboSkillList 连招指针，
+  否则 priorSkillList 逐个检查 coolTime==0 且 checkSkillAttackRoles 命中预演
+  （skillHitTest 几何 / checkAIBulletCube 子弹盒，:121—163）。命中预演只判
+  GameData.me 单人。
+- 出招：releaseSkill:165—175，type 6 跳跃动作，否则 Send.monsterCastSkill。
+  另有 doCastSkill:177—238（prevSkill 接续）走同一条发送路径。
+
+10.2 C→S · 1332 怪物施法
+Send.monsterCastSkill（net/protocol/game/Send.as:94—106），参数：怪物ID、技能ID、
+x、y、panelDir、目标x、目标y。出招前 MoveAllPlayerControl:817 另发 monsterMove
+(1331) 同步姿态。客户端不随此包发送命中列表。
+
+10.3 S→C · 36870 施法前摇
+CallbackReceiver.monsterAttackPrepare:1270—1282 →
+SkillActOtherRoleControl.monsterPrepareSkill:97—149。
+- Boss（monType 1/2）：castByServer=true，BigBossControl.playBossSkill。
+- 普通怪：prepareTime>0 时 killSkillWhenJumpDownComplete、强制拉正坐标
+  （x/y/panelDir，:135—141，即服务器拉怪）、curSkillID=技能ID、
+  killHurtActByRoleID、actSkill。
+- prevEffect 非 0 时播前置场景特效。技能配置缺失直接 throw。
+
+10.4 S→C · 36866 怪物攻击结果（核心）
+CallbackReceiver.monsterAttackPlayer:1316—1480。
+包头：怪物ID、技能ID、动作、朝向、位置、怪物HP（UTF 数串转 Number）。
+- 怪物侧同步：不存在/已死直接 return；否则停止 m_isMove、同步 x/y/panelDir，
+  monsterCaseSkill 播技能表现，有伤害延迟时 setDamageDelayMsgArrive(:1374)。
+- clientAI 怪命中数为 0 时 aiState 复位 AI_IDEL_STATE(:1376—1385)。
+- 命中列表逐项：目标 ID >= 0 → AttackControl.monsterAttackPlayer(:1443)；
+  ID < 0 → monsterAttackMonster(:1462)，即同包可混合玩家与怪物目标。
+- 列表后是未命中数组 → noBefallAttack(:1471—1479)，只表现反馈不扣血。
+- 同 social 时 PassControl.addRoleDamage 统计伤害(:1467—1470)。
+- 旁路：36871 sceneItemAttackPlayer:1482—1559（场景物件打玩家）同样复用
+  AttackControl.monsterAttackPlayer(:1555)，仅数据源是 SceneItemData。
+
+10.5 AttackControl.monsterAttackPlayer:317—379
+- 守卫：怪物存在且未死(:324)；玩家存在即处理（未显式检查 HP>0）。
+- HurtData：attacker=怪物(id/action/dir)，hurter=玩家(id/action)，
+  伤害值、暴击、finalHP、位移来自回包。
+- 本地扣血：HP - damage(:344)；扣非正且 finalHP>0、或锁血 lockHPAdd 时改用
+  finalHP(:345—352)。最终 _loc13_ 写回 HP(:358)，MP 扣 param8.y(:359)。
+- 死亡：hurterAction=10、isDead=true、finalHP<=0 时 removeRoleBuffContainer
+  (:353—363)。
+- 表现：addHurtData(:364) → 玩家受击分支 HurtActNormal（HurtActControl:73，
+  id>0 判定）；updateMeUI 刷新血条(:365)；hurterHMove==0 且非 -1 动作时
+  forceRemoveJumpUpAndDown 并强制 h=0(:370—377)；setDamageDelayMsgArrive
+  收尾(:378)。
+
+10.6 与 36867 玩家攻击玩家的差异（AttackControl:260—315）
+- monsterAttackPlayer 额外同步攻击者动作/朝向、有 setDamageDelayMsgArrive、
+  有强制落地；playerAttackPlayer 没有这些。
+- 两者死亡都清 Buff 容器；玩家互攻的受击表现同样走 HurtActNormal。
+- 玩家全局死亡/复活另有独立协议：onPlayerDead:1561 / onPlayerReLive:1574。
+
+10.7 协议速查（本链）
+- C→S 1331 monsterMove（game/Send.as:79，出招前姿态）。
+- C→S 1332 monsterCastSkill（game/Send.as:94，怪物施法本体）。
+- S→C 36870 monsterAttackPrepare（前摇表现）。
+- S→C 36866 monsterAttackPlayer（命中结果与伤害落地）。
+- S→C 36871 sceneItemAttackPlayer（场景物件，复用同一落地函数）。
+- S→C 36875 monsterAttackMonster 可作为 36866 同包的负 ID 目标分支出现，
+  独立注册的 36875 处理器见 CallbackReceiver:713。
+
+10.8 未验证边界
+- 服务器侧怪物命中判定、命中列表生成、伤害公式不可见。
+- 1332 后服务器可能不依赖客户端结果自行触发（serverAI 怪完全由服务器驱动，
+  36870/36866 由服务器主动下发），clientAI 只是提前触发表现与请求。
+- noBefallAttack 的结果码含义（-13/-9 → HitEffect）仅覆盖已见两例。

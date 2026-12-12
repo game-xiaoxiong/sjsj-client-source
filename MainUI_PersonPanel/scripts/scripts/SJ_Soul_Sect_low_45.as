@@ -1,0 +1,15 @@
+package
+{
+   import flash.display.BitmapData;
+   
+   [Embed(source="/_assets/68_SJ_Soul_Sect_low_45.png")]
+   public dynamic class SJ_Soul_Sect_low_45 extends BitmapData
+   {
+      
+      public function SJ_Soul_Sect_low_45(param1:int = 131, param2:int = 130)
+      {
+         super(param1,param2);
+      }
+   }
+}
+

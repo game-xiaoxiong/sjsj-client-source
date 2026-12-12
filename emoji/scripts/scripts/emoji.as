@@ -1,0 +1,153 @@
+package
+{
+   import flash.display.*;
+   import flash.utils.*;
+   
+   [SWF(width="550",height="400",backgroundColor="#ffffff",frameRate="24")]
+   public class emoji extends MovieClip
+   {
+      
+      public var resourceDic:Dictionary;
+      
+      public function emoji()
+      {
+         super();
+         this.resourceDic = new Dictionary();
+         this.resourceDic["Fla_Emoji_1"] = getDefinitionByName("Fla_Emoji_1") as Class;
+         this.resourceDic["Fla_Emoji_2"] = getDefinitionByName("Fla_Emoji_2") as Class;
+         this.resourceDic["Fla_Emoji_3"] = getDefinitionByName("Fla_Emoji_3") as Class;
+         this.resourceDic["Fla_Emoji_4"] = getDefinitionByName("Fla_Emoji_4") as Class;
+         this.resourceDic["Fla_Emoji_5"] = getDefinitionByName("Fla_Emoji_5") as Class;
+         this.resourceDic["Fla_Emoji_6"] = getDefinitionByName("Fla_Emoji_6") as Class;
+         this.resourceDic["Fla_Emoji_7"] = getDefinitionByName("Fla_Emoji_7") as Class;
+         this.resourceDic["Fla_Emoji_8"] = getDefinitionByName("Fla_Emoji_8") as Class;
+         this.resourceDic["Fla_Emoji_9"] = getDefinitionByName("Fla_Emoji_9") as Class;
+         this.resourceDic["Fla_Emoji_10"] = getDefinitionByName("Fla_Emoji_10") as Class;
+         this.resourceDic["Fla_Emoji_11"] = getDefinitionByName("Fla_Emoji_11") as Class;
+         this.resourceDic["Fla_Emoji_12"] = getDefinitionByName("Fla_Emoji_12") as Class;
+         this.resourceDic["Fla_Emoji_13"] = getDefinitionByName("Fla_Emoji_13") as Class;
+         this.resourceDic["Fla_Emoji_14"] = getDefinitionByName("Fla_Emoji_14") as Class;
+         this.resourceDic["Fla_Emoji_15"] = getDefinitionByName("Fla_Emoji_15") as Class;
+         this.resourceDic["Fla_Emoji_16"] = getDefinitionByName("Fla_Emoji_16") as Class;
+         this.resourceDic["Fla_Emoji_17"] = getDefinitionByName("Fla_Emoji_17") as Class;
+         this.resourceDic["Fla_Emoji_18"] = getDefinitionByName("Fla_Emoji_18") as Class;
+         this.resourceDic["Fla_Emoji_19"] = getDefinitionByName("Fla_Emoji_19") as Class;
+         this.resourceDic["Fla_Emoji_20"] = getDefinitionByName("Fla_Emoji_20") as Class;
+         this.resourceDic["Fla_Emoji_21"] = getDefinitionByName("Fla_Emoji_21") as Class;
+         this.resourceDic["Fla_Emoji_22"] = getDefinitionByName("Fla_Emoji_22") as Class;
+         this.resourceDic["Fla_Emoji_23"] = getDefinitionByName("Fla_Emoji_23") as Class;
+         this.resourceDic["Fla_Emoji_24"] = getDefinitionByName("Fla_Emoji_24") as Class;
+         this.resourceDic["Fla_Emoji_25"] = getDefinitionByName("Fla_Emoji_25") as Class;
+         this.resourceDic["Fla_Emoji_26"] = getDefinitionByName("Fla_Emoji_26") as Class;
+         this.resourceDic["Fla_Emoji_27"] = getDefinitionByName("Fla_Emoji_27") as Class;
+         this.resourceDic["Fla_Emoji_28"] = getDefinitionByName("Fla_Emoji_28") as Class;
+         this.resourceDic["Fla_Emoji_29"] = getDefinitionByName("Fla_Emoji_29") as Class;
+         this.resourceDic["Fla_Emoji_30"] = getDefinitionByName("Fla_Emoji_30") as Class;
+         this.resourceDic["Fla_Emoji_31"] = getDefinitionByName("Fla_Emoji_31") as Class;
+         this.resourceDic["Fla_Emoji_32"] = getDefinitionByName("Fla_Emoji_32") as Class;
+         this.resourceDic["Fla_Emoji_33"] = getDefinitionByName("Fla_Emoji_33") as Class;
+         this.resourceDic["Fla_Emoji_34"] = getDefinitionByName("Fla_Emoji_34") as Class;
+         this.resourceDic["Fla_Emoji_35"] = getDefinitionByName("Fla_Emoji_35") as Class;
+         this.resourceDic["Fla_Emoji_36"] = getDefinitionByName("Fla_Emoji_36") as Class;
+         this.resourceDic["Fla_Emoji_37"] = getDefinitionByName("Fla_Emoji_37") as Class;
+         this.resourceDic["Fla_Emoji_38"] = getDefinitionByName("Fla_Emoji_38") as Class;
+         this.resourceDic["Fla_Emoji_39"] = getDefinitionByName("Fla_Emoji_39") as Class;
+         this.resourceDic["Fla_Emoji_40"] = getDefinitionByName("Fla_Emoji_40") as Class;
+         this.resourceDic["Fla_Emoji_41"] = getDefinitionByName("Fla_Emoji_41") as Class;
+         this.resourceDic["Fla_Emoji_42"] = getDefinitionByName("Fla_Emoji_42") as Class;
+         this.resourceDic["Fla_Emoji_43"] = getDefinitionByName("Fla_Emoji_43") as Class;
+         this.resourceDic["Fla_Emoji_44"] = getDefinitionByName("Fla_Emoji_44") as Class;
+         this.resourceDic["Fla_Emoji_45"] = getDefinitionByName("Fla_Emoji_45") as Class;
+         this.resourceDic["Fla_Emoji_46"] = getDefinitionByName("Fla_Emoji_46") as Class;
+         this.resourceDic["Fla_Emoji_47"] = getDefinitionByName("Fla_Emoji_47") as Class;
+         this.resourceDic["Fla_Emoji_48"] = getDefinitionByName("Fla_Emoji_48") as Class;
+         this.resourceDic["Fla_Emoji_49"] = getDefinitionByName("Fla_Emoji_49") as Class;
+         this.resourceDic["Fla_Emoji_50"] = getDefinitionByName("Fla_Emoji_50") as Class;
+         this.resourceDic["Fla_Emoji_51"] = getDefinitionByName("Fla_Emoji_51") as Class;
+         this.resourceDic["Fla_Emoji_52"] = getDefinitionByName("Fla_Emoji_52") as Class;
+         this.resourceDic["Fla_Emoji_53"] = getDefinitionByName("Fla_Emoji_53") as Class;
+         this.resourceDic["Fla_Emoji_54"] = getDefinitionByName("Fla_Emoji_54") as Class;
+         this.resourceDic["Fla_Emoji_55"] = getDefinitionByName("Fla_Emoji_55") as Class;
+         this.resourceDic["Fla_Emoji_56"] = getDefinitionByName("Fla_Emoji_56") as Class;
+         this.resourceDic["Fla_Emoji_57"] = getDefinitionByName("Fla_Emoji_57") as Class;
+         this.resourceDic["Fla_Emoji_58"] = getDefinitionByName("Fla_Emoji_58") as Class;
+         this.resourceDic["Fla_Emoji_59"] = getDefinitionByName("Fla_Emoji_59") as Class;
+         this.resourceDic["Fla_Emoji_60"] = getDefinitionByName("Fla_Emoji_60") as Class;
+         this.resourceDic["Fla_Emoji_61"] = getDefinitionByName("Fla_Emoji_61") as Class;
+         this.resourceDic["Fla_Emoji_62"] = getDefinitionByName("Fla_Emoji_62") as Class;
+         this.resourceDic["Fla_Emoji_63"] = getDefinitionByName("Fla_Emoji_63") as Class;
+         this.resourceDic["Fla_Emoji_64"] = getDefinitionByName("Fla_Emoji_64") as Class;
+         this.resourceDic["Fla_Emoji_65"] = getDefinitionByName("Fla_Emoji_65") as Class;
+         this.resourceDic["Fla_Emoji_66"] = getDefinitionByName("Fla_Emoji_66") as Class;
+         this.resourceDic["Fla_Emoji_67"] = getDefinitionByName("Fla_Emoji_67") as Class;
+         this.resourceDic["Fla_Emoji_68"] = getDefinitionByName("Fla_Emoji_68") as Class;
+         this.resourceDic["Fla_Emoji_69"] = getDefinitionByName("Fla_Emoji_69") as Class;
+         this.resourceDic["Fla_Emoji_70"] = getDefinitionByName("Fla_Emoji_70") as Class;
+         this.resourceDic["Fla_Emoji_71"] = getDefinitionByName("Fla_Emoji_71") as Class;
+         this.resourceDic["Fla_Emoji_72"] = getDefinitionByName("Fla_Emoji_72") as Class;
+         this.resourceDic["Fla_Emoji_73"] = getDefinitionByName("Fla_Emoji_73") as Class;
+         this.resourceDic["Fla_Emoji_74"] = getDefinitionByName("Fla_Emoji_74") as Class;
+         this.resourceDic["Fla_Emoji_75"] = getDefinitionByName("Fla_Emoji_75") as Class;
+         this.resourceDic["Fla_Emoji_76"] = getDefinitionByName("Fla_Emoji_76") as Class;
+         this.resourceDic["Fla_Emoji_77"] = getDefinitionByName("Fla_Emoji_77") as Class;
+         this.resourceDic["Fla_Emoji_78"] = getDefinitionByName("Fla_Emoji_78") as Class;
+         this.resourceDic["Fla_Emoji_79"] = getDefinitionByName("Fla_Emoji_79") as Class;
+         this.resourceDic["Fla_Emoji_80"] = getDefinitionByName("Fla_Emoji_80") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_1014"] = getDefinitionByName("Fla_Interface1_PassTitle_1014") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_1015"] = getDefinitionByName("Fla_Interface1_PassTitle_1015") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_1016"] = getDefinitionByName("Fla_Interface1_PassTitle_1016") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_67"] = getDefinitionByName("Fla_Interface1_PassTitle_67") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_68"] = getDefinitionByName("Fla_Interface1_PassTitle_68") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_69"] = getDefinitionByName("Fla_Interface1_PassTitle_69") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_70"] = getDefinitionByName("Fla_Interface1_PassTitle_70") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_32"] = getDefinitionByName("Fla_Interface1_PassTitle_32") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_33"] = getDefinitionByName("Fla_Interface1_PassTitle_33") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_34"] = getDefinitionByName("Fla_Interface1_PassTitle_34") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_35"] = getDefinitionByName("Fla_Interface1_PassTitle_35") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_36"] = getDefinitionByName("Fla_Interface1_PassTitle_36") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_37"] = getDefinitionByName("Fla_Interface1_PassTitle_37") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_38"] = getDefinitionByName("Fla_Interface1_PassTitle_38") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_39"] = getDefinitionByName("Fla_Interface1_PassTitle_39") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_88"] = getDefinitionByName("Fla_Interface1_PassTitle_88") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_89"] = getDefinitionByName("Fla_Interface1_PassTitle_89") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_90"] = getDefinitionByName("Fla_Interface1_PassTitle_90") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_91"] = getDefinitionByName("Fla_Interface1_PassTitle_91") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_92"] = getDefinitionByName("Fla_Interface1_PassTitle_92") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_93"] = getDefinitionByName("Fla_Interface1_PassTitle_93") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_95"] = getDefinitionByName("Fla_Interface1_PassTitle_95") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_96"] = getDefinitionByName("Fla_Interface1_PassTitle_96") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_97"] = getDefinitionByName("Fla_Interface1_PassTitle_97") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_98"] = getDefinitionByName("Fla_Interface1_PassTitle_98") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_40"] = getDefinitionByName("Fla_Interface1_PassTitle_40") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_41"] = getDefinitionByName("Fla_Interface1_PassTitle_41") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_49"] = getDefinitionByName("Fla_Interface1_PassTitle_49") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_42"] = getDefinitionByName("Fla_Interface1_PassTitle_42") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_43"] = getDefinitionByName("Fla_Interface1_PassTitle_43") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_44"] = getDefinitionByName("Fla_Interface1_PassTitle_44") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_45"] = getDefinitionByName("Fla_Interface1_PassTitle_45") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_46"] = getDefinitionByName("Fla_Interface1_PassTitle_46") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_47"] = getDefinitionByName("Fla_Interface1_PassTitle_47") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_48"] = getDefinitionByName("Fla_Interface1_PassTitle_48") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_99"] = getDefinitionByName("Fla_Interface1_PassTitle_99") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_100"] = getDefinitionByName("Fla_Interface1_PassTitle_100") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_101"] = getDefinitionByName("Fla_Interface1_PassTitle_101") as Class;
+         this.resourceDic["Fla_Interface1_PassTitle_102"] = getDefinitionByName("Fla_Interface1_PassTitle_102") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_1"] = getDefinitionByName("Fla_Interface1_SoulMask_1") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_2"] = getDefinitionByName("Fla_Interface1_SoulMask_2") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_3"] = getDefinitionByName("Fla_Interface1_SoulMask_3") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_4"] = getDefinitionByName("Fla_Interface1_SoulMask_4") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_5"] = getDefinitionByName("Fla_Interface1_SoulMask_5") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_6"] = getDefinitionByName("Fla_Interface1_SoulMask_6") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_7"] = getDefinitionByName("Fla_Interface1_SoulMask_7") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_8"] = getDefinitionByName("Fla_Interface1_SoulMask_8") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_9"] = getDefinitionByName("Fla_Interface1_SoulMask_9") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_10"] = getDefinitionByName("Fla_Interface1_SoulMask_10") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_11"] = getDefinitionByName("Fla_Interface1_SoulMask_11") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_12"] = getDefinitionByName("Fla_Interface1_SoulMask_12") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_13"] = getDefinitionByName("Fla_Interface1_SoulMask_13") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_14"] = getDefinitionByName("Fla_Interface1_SoulMask_14") as Class;
+         this.resourceDic["Fla_Interface1_SoulMask_16"] = getDefinitionByName("Fla_Interface1_SoulMask_16") as Class;
+      }
+   }
+}
+

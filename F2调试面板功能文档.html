@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>神将世界 F2 调试面板功能与参数详解</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#d8dce3;--head:#243b53;--accent:#2f6fd0;--muted:#68758a;--warn:#a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#222;font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1400px;margin:20px auto;padding:0 16px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:26px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+h3{font-size:16px;margin:18px 0 8px;color:#334}
+.meta{color:var(--muted);margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#eef2f7;color:#243b53;white-space:nowrap}
+tbody tr:nth-child(even){background:#fafbfc}
+code{background:#f0f2f5;border:1px solid #e2e5ea;border-radius:4px;padding:1px 5px;font-family:Consolas,Monaco,monospace;font-size:12px;color:#b12a5a;word-break:break-all}
+.tag{display:inline-block;background:#eaf1fc;color:var(--accent);border-radius:10px;padding:1px 8px;font-size:12px}
+.warn{color:var(--warn)}
+.small{font-size:12px;color:var(--muted)}
+ul{margin:6px 0 6px 22px;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>神将世界 F2 调试面板功能与参数详解</h1>
+<div class="meta">
+基于客户端 AS3 反编译源码整理 · 源码路径：<code>main/scripts/scripts/debuge/</code> ·
+生成时间：2026-11-29 ·
+对应面板：<code>DebugPosition</code>（继承 <code>XyTitleWindow</code>，窗口固定在 <code>x=1000-width, y=200</code>，尺寸 200×220）
+</div>
+
+<h2>〇、F2 面板总览</h2>
+<div class="card">
+<p>页签栏定义于 <code>DebugPosition.as:54-61</code>：<code>dataProvider = ["基本","其他","脚本","技能","时装"]</code>。索引为 <strong>1 基</strong>（<code>TabBar.as:179,343</code>），切换由 <code>showViewByIndex()</code>（:96-116）控制，只有被选中的页面 <code>visible=true</code>；切到 index=2（其他）时会额外调用 <code>m_monsterView.update()</code>。</p>
+<table>
+<thead><tr><th>索引</th><th>页签</th><th>页面类</th><th>创建行</th><th>主要功能</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>基本</td><td><code>DebugViewBase</code></td><td>:62-65</td><td>地图/坐标/人数/ping/版本显示，地图网格、攻击区域、受击区域开关</td></tr>
+<tr><td>2</td><td>其他</td><td><code>DebugViewMask</code></td><td>:66-69</td><td>武魂站立/移动/跳跃掩码坐标编辑与保存</td></tr>
+<tr><td>3</td><td>脚本</td><td><code>DebugViewScript</code></td><td>:70-73</td><td><code>@</code> GM 命令（协议 275）/ <code>$</code> 本地调试命令输入输出</td></tr>
+<tr><td>4</td><td>技能</td><td><code>DebugSkillEditor</code></td><td>:74-77</td><td>动作/技能/Boss/飞行器/脚印/怪物AI/特效数据编辑器（本档重点）</td></tr>
+<tr><td>5</td><td>时装</td><td><code>DebugSuitEditor</code></td><td>:78-81</td><td>14 个时装部位动作数据读取/提交/导出</td></tr>
+</tbody>
+</table>
+<p class="small">默认选中 index=1（基本）(:87)。注意源码 :75、:79 重复给 <code>m_scriptView.y=20</code>，技能页与时装页未设置 y=20，可能与页签栏重叠。<code>windowClose()</code>（:129-133）只关闭基本页，其余页面监听未清理。</p>
+</div>
+
+<h2>一、技能页总览（DebugSkillEditor）</h2>
+<div class="card">
+<p class="tag">DebugSkillEditor.as:762-832 · 2319 行 / 80KB</p>
+<p>技能页构造时创建 <strong>9 个入口按钮</strong>，并一次性创建 <strong>11 个子面板</strong>（全部初始 <code>visible=false</code>）。所有面板由 <code>createPanel(x,y,w,h)</code>（:1748-1765）创建，带 <code>GlobalResource.TEXTAREA</code> 背景（y=20）；显示/切换统一走 <code>showPanel()</code>（:834-846）：不在最顶层则置顶并显示，已在最顶层则切换可见性。</p>
+<table>
+<thead><tr><th>入口按钮</th><th>位置 (x,y)</th><th>回调</th><th>打开的面板 / 作用</th></tr></thead>
+<tbody>
+<tr><td><code>ActionData面板</code></td><td>10, 30</td><td><code>onBtnActionDataClicked</code> :766-771</td><td>动作数据编辑（见第七节）</td></tr>
+<tr><td><code>SkillData面板</code></td><td>10, 60</td><td><code>onBtnSkillDataClicked</code> :772-777</td><td><code>m_skillDataPanel</code>：技能数据与 15 个技能物品跳转按钮</td></tr>
+<tr><td><code>技能列表</code></td><td>10+SkillData按钮宽, 60</td><td><code>onBtnSkillListClicked</code> :778-783（本地事件 <code>DEBUG_KEY_NUM4</code> 也触发，:831/:848-851）</td><td><code>m_skillListPanel</code>：列出 <code>g_skillList</code> 全部技能名+ID</td></tr>
+<tr><td><code>飞行器面板</code></td><td>10, 90</td><td><code>onBtnShootListClicked</code> :784-789</td><td><code>m_shootDataPanel</code>：飞行器 ShootData + ACT_shootCfg 动作两段</td></tr>
+<tr><td><code>Boss动作面板</code></td><td>10, 120</td><td><code>onBtnBossActionClicked</code> :790-795</td><td><code>m_bossDataPanel</code>：Boss 动作配置</td></tr>
+<tr><td><code>Boss技能面板</code></td><td>10, 150</td><td><code>onBtnBossSkillClicked</code> :796-801</td><td><code>m_bossSkillPanel</code>：Boss 技能配置</td></tr>
+<tr><td><code>脚印面板</code></td><td>115, 150</td><td><code>onBtnFootDataClicked</code> :814-819</td><td><code>m_footPanel</code>：脚印特效动作（ACT_movie）</td></tr>
+<tr><td><code>怪物AI</code></td><td>10, 180</td><td><code>onBtnMonAIClicked</code> :802-807</td><td><code>m_monAIpanel</code>：唯一真正发协议的面板（29189/29191/29192）</td></tr>
+<tr><td><code>特效面板</code></td><td>80, 180</td><td><code>onBtnEffectDataClicked</code> :808-813</td><td><code>m_effectPanel</code>：特效动作（ACT_buff），可拖拽</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>子面板</th><th>createPanel 参数 (x, y, w, h)</th><th>创建函数（行）</th></tr></thead>
+<tbody>
+<tr><td>Boss技能</td><td>(-230, -120, 230, 320)</td><td><code>createBossSkillPanel</code> :925</td></tr>
+<tr><td>Boss动作</td><td>(-460, -120, 230, 320)</td><td><code>createBossActionPanel</code> :977</td></tr>
+<tr><td>ActionData</td><td>(0, -100, 200, 400)</td><td><code>createActionDataPanel</code> :1017</td></tr>
+<tr><td>SkillData</td><td>(-260, -200, 260, 500)</td><td><code>createSkillDataPanel</code> :1371</td></tr>
+<tr><td>技能列表</td><td>(-130, -100, 130, 300)</td><td><code>createSkillListPanel</code> :1416</td></tr>
+<tr><td>飞行器</td><td>(-260, -220, 260, 600)</td><td><code>createShootDataPanel</code> :1494</td></tr>
+<tr><td>怪物AI</td><td>(-230, -120, 230, 380)</td><td><code>createMonAIDataPanel</code> :2263</td></tr>
+<tr><td>特效</td><td>(-260, -200, 260, 280)</td><td><code>createEffectDataPanel</code> :2091</td></tr>
+<tr><td>脚印</td><td>(-260, -200, 260, 280)</td><td><code>createFootDataPanel</code> :2042</td></tr>
+<tr><td>武器</td><td>(-200, -100, 200, 160)</td><td><code>createWeaponPanel</code> :859</td></tr>
+<tr><td>武器特效</td><td>(-200, 60, 200, 160)</td><td><code>createWeaponEffPanel</code> :874</td></tr>
+</tbody>
+</table>
+<p class="small">字段输入框由 <code>createLabelAndButtons()</code>（:1767-1812）生成：<code>Label</code>（文本 = 字段名 + "："，x=5，宽默认 50/110）+ <code>XyTextInput</code>（140×20，白字；高度数组字段可多行）。按钮由 <code>setCtrlsPos()</code>（:1957-1970）均分宽度排列。本类无 ComboBox/RadioButton；复选框仅 2 个（ActionData 面板的"使用""使用动作"）。</p>
+</div>
+
+<h2>二、各面板字段清单（详细参数）</h2>
+<div class="card">
+<p>字段类型说明：<code>int</code> 整数、<code>num</code> 浮点、<code>str</code> 字符串、<code>arr</code> 逗号分隔数组、<code>tbl</code> 逗号分列/分号分行的二维数组、<code>spe</code> 特殊结构（x/y/z、rangeX/Y/Z/R、speedX/Y/Z 等）。<code>skip=true</code> 表示不写入导出的 XML 字符串（写回对象不受影响）。</p>
+
+<h3>2.1 ActionData（截图2所在面板）</h3>
+<p class="small">字段数组 <code>m_actionDatakeysArr</code> :57；映射 <code>m_actionDatakeyToValueDic</code> :133-194。完整逐字段说明见<a href="#actpanel">第七节</a>。</p>
+<p><code>id / suitID / nameH / rID / fNum / witdh / x / y / dStiff / dIval / cName / dJump</code></p>
+
+<h3>2.2 武器 / 武器特效（m_weaponDatakeysArr :59、m_weaponEffDatakeysArr :61）</h3>
+<p><code>fNum / witdh / x / y / dIval / cName</code> → <code>m_fNum / m_width / m_x / m_y / m_dIval / m_cName</code>；起始 Y=50，标签宽 50。</p>
+
+<h3>2.3 SkillData（m_skillDatakeysArr :198，映射 :200-296）</h3>
+<table>
+<thead><tr><th>字段</th><th>数据对象属性 / 类型</th><th>字段</th><th>数据对象属性 / 类型</th></tr></thead>
+<tbody>
+<tr><td>id</td><td>id / int</td><td>name</td><td>name / str</td></tr>
+<tr><td>prevAction</td><td>prevAction / arr</td><td>attackActions</td><td>attackActions / arr</td></tr>
+<tr><td>attackMoveLens</td><td>attackMoveLens / tbl</td><td>attackMoveTime</td><td>attackMoveTimes / tbl</td></tr>
+<tr><td>attackMoveType</td><td>attackMoveTypes / tbl</td><td>hurtMoveLen</td><td>hurtMoveLens / arr</td></tr>
+<tr><td>hurtMoveTime</td><td>hurtMoveTimes / arr</td><td>isEffectByGravity</td><td>isEffectByGravity / int</td></tr>
+<tr><td>hitDelay</td><td>hitDelay / int</td><td>hitStop</td><td>hitStop / int</td></tr>
+<tr><td>damageDelay</td><td>damageDelay / arr</td><td>hitTestMode</td><td>hitTestMethod / int</td></tr>
+<tr><td>hitTestOffset</td><td>hitTestOffset / spe（x,y,z）</td><td>hitTestRange</td><td>hitTestRange / spe（rangeX,Y,Z,R）</td></tr>
+<tr><td>skillItemid</td><td>skillItemid / arr / <strong>skip=true</strong></td><td colspan="2" class="small">映射表另有 hurtAction、hurtMoveType，但不在字段数组中，界面不显示</td></tr>
+</tbody>
+</table>
+<p class="small">面板另有 15 个隐藏 <code>XyTextButton</code>（5 行×3 列，y 从 510 起每行 +30，标签初值 <code>2570020532</code>，:1384-1408）；"读取"后按 <code>skillItemid</code> 改标签并 visible=true，点击跳飞行器面板读取对应物品（<code>onBtnSelectSkillItem</code>）。</p>
+
+<h3>2.4 飞行器 —— ShootData 段（m_shootDatakeysArr :300，映射 :302-388）</h3>
+<p><code>id → shootid/int</code>、<code>movieId → shootMovieID/int</code>、<code>lifecycle → lifecycle/int</code>、<code>duration → duration/arr</code>、<code>showDelayTime → showDelayTime/int</code>、<code>speedXYZ → speedXYZ/spe</code>、<code>placeOffset → placeOffset/spe</code>、<code>hitTestRange → hitTestRange/spe</code>、<code>disappearMode → disappearMoed/int</code>（属性名拼错）、<code>isAttackOne → attackOne/int</code>、<code>hitTestMode → hitTestMode/int</code>、<code>hitSpace → hitSpace/int</code>、<code>isHang → isHung/int</code>、<code>throwSubItem → throwSubItem/int</code>、<code>hurtMoveLen → hurtMoveLens/arr</code>、<code>hitStop → hitStop/int</code>、<code>damageDelay → damageDelay/arr</code></p>
+<h3>2.5 飞行器 —— ActionData 段（m_actionData2keysArr :392，映射 :394-450）</h3>
+<p><code>id / rID / fNum / isVertical / witdh / x / y / dStiff / dIval / cName / filterColor</code> → <code>m_id / m_rid / m_fNum / m_isVertical / m_width / m_x / m_y / m_dStiff / m_dIval / m_cName / m_filterColor</code>；起始 Y=480，标签宽 110。</p>
+
+<h3>2.6 Boss动作（m_bossDatakeysArr :578，映射 :580-646）</h3>
+<p><code>actionId → id/int</code>、<code>monId → monId/int</code>、<code>animationId → animationId/int</code>、<code>positionX/positionY/offsetX/offsetY/beginTime/endTime</code> 同名 int、<code>scaleX/scaleY</code> 同名 num、<code>playSpeed → defaultPlaySpeed/num</code>、<code>hurtCube → hurtCube/spe（rangX,Y,Z）</code>。数据源 <code>BossConfig.getAction()</code> ← <code>propBossAction</code>；空 hurtCube 时 rangX/Y/Z = -1。</p>
+
+<h3>2.7 Boss技能（m_bossSkillkeysArr :650，映射 :652-673）</h3>
+<p><code>skillId → skillId/int</code>、<code>monId → monId/int</code>、<code>prepareList → prepareList/tbl</code>、<code>releaseList → releaseList/tbl</code>。数据源 <code>BossConfig.getSkillInfo()</code> ← <code>propBossSkill</code>；两个列表由 <code>StringUtil.extractStringToArrayInArray</code> 从字符串解析成二维数组。</p>
+
+<h3>2.8 怪物AI（m_monAIKeysArr :677，高度数组 :679）</h3>
+<table>
+<thead><tr><th>字段</th><th>类型</th><th>实际 Y</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>MonID</td><td>int</td><td>20</td><td>怪物 ID（三个协议的入参）</td></tr>
+<tr><td>ObjId</td><td>int</td><td>40</td><td>对象 ID</td></tr>
+<tr><td>AppearAIList</td><td>str</td><td>100</td><td>出现 AI 列表（高度 60，可多行）</td></tr>
+<tr><td>HitAIList</td><td>str</td><td>160</td><td>受击 AI 列表</td></tr>
+<tr><td>UnFightAIList</td><td>str</td><td>220</td><td>非战斗 AI 列表</td></tr>
+<tr><td>FightAIList</td><td>str</td><td>280</td><td>战斗 AI 列表</td></tr>
+<tr><td>SpeedX</td><td>int</td><td>300</td><td>水平速度</td></tr>
+<tr><td>SpeedY</td><td>int</td><td>320</td><td>垂直速度</td></tr>
+</tbody>
+</table>
+
+<h3>2.9 特效 / 脚印（m_effectDatakeysArrE :516 / m_effectDatakeysArr :454，映射 :456-512 / :518-574）</h3>
+<p><code>id → m_id/int</code>、<code>rID → m_rid/int</code>、<code>fNum → m_fNum/int</code>、<code>witdh → m_width/int</code>、<code>x → m_x/int</code>、<code>y → m_y/int</code>、<code>dStiff → m_dStiff/int</code>、<code>isflip → m_isFlip/int</code>、<code>dIval → m_dIval/arr</code>、<code>cName → m_cName/str</code>、<code>filterColor → m_filterColor/int</code>；起始 Y=25，标签宽 110。</p>
+</div>
+
+<h2>三、通用读写引擎（所有面板共用）</h2>
+<div class="card">
+<ul>
+<li><code>readData(dic,keys,map,data)</code> :1814-1876：按 type 回填输入框——<code>arr</code>→String(数组)、<code>tbl</code>→numberTableToString、<code>str/int/num</code>→String；<code>spe</code> 按属性名硬分支（<code>hitTestOffset→x,y,z</code>；<code>hitTestRange→rangeX/Y/Z/R</code>；<code>speedXYZ→speedX/Y/Z</code>；<code>placeOffset→placeX/Y/Z</code>；<code>hurtCube→rangX/Y/Z</code>，:1846-1868）。data 为 null 时清空全部输入框（:1870-1873）。</li>
+<li><code>writeData(dic,keys,map,data)</code> :1878-1955：反向写回对象（<code>arr</code>→<code>ToNumberArray</code>，<code>tbl</code>→<code>ToNumberTable</code>，<code>int</code>→int()，<code>num</code>→Number()，<code>str</code>→原文，<code>spe</code> 同上硬分支），并生成 <code>&lt;action key="value" .../&gt;</code> 字符串；<code>skip=true</code> 字段不进字符串（:1948-1951）。</li>
+<li><code>ToNumberArray(str, sep=",")</code> :1972-1983；<code>ToNumberTable</code> :1985-2011（分号分行、逗号分列）；<code>numberTableToString</code> :2013-2028（分号拼接）。</li>
+<li><code>compare</code> :1598-1601 按 int(id) 升序，用于飞行器/特效 XML 导出排序。</li>
+<li><code>onMouseDown/onMouseUp</code> :2030-2040 对 currentTarget 执行 startDrag/stopDrag；只挂在飞行器面板（:1525-1526）和特效面板（:2112-2113），这两个面板可拖拽。</li>
+</ul>
+</div>
+
+<h2>四、各面板按钮行为（回调与结果）</h2>
+<div class="card">
+<table>
+<thead><tr><th>面板</th><th>按钮 → 回调（行）</th><th>行为</th></tr></thead>
+<tbody>
+<tr><td><strong>SkillData</strong></td><td>读取 <code>onBtnSkillDataReadClicked</code> :1446-1472 / 提交 <code>onBtnSkillDataSubmitClicked</code> :1474-1485</td><td>读取：<code>skillID=int(id)</code> → <code>g_skillList.getSkill()</code>，空提示"该技能不存在！" → readData → 显示 15 个技能物品按钮。提交：分别对 <code>g_skillList</code> 和 <code>g_skillAll</code> 各写回一次（:1476-1485）。<strong>不发协议、不导出</strong></td></tr>
+<tr><td><strong>技能列表</strong></td><td>无按钮</td><td>遍历 <code>GameData.g_skillList.getValues()</code>，拼 <code>name：id\n</code> 写入 <code>m_txtSkillList</code>（:1434-1442），纯展示</td></tr>
+<tr><td><strong>飞行器（上段 ShootData）</strong></td><td>提交 <code>onBtnShootDataSubmitClicked</code> :1534-1543 / 读取 <code>onBtnShootDataReadClicked</code> :1545-1563</td><td>取 <code>DataSkillControl._getShootSkillData2(shootID)</code>，空提示"该飞行器不存在！"；读取后自动以 ActionID=2 调下段读取（:1562）。提交的生成字符串未使用（:1542）</td></tr>
+<tr><td><strong>飞行器（下段 ACT_shootCfg）</strong></td><td>提交 <code>onBtnShootDataSubmit2Clicked</code> :1565-1575 / 读取 <code>onBtnShootDataRead2Clicked</code> :1703-1732</td><td>取 <code>getActionData("ACT_shootCfg", shootMovieID, shootActID)</code>；读取时 shootActID 为 0 改 1（:1715-1718）；若 <code>me.skinItem&gt;0</code> 用 <code>getSkinMovieId</code> 改写 <code>shootMovieID</code>（:1719-1724）</td></tr>
+<tr><td><strong>飞行器</strong></td><td>保存 <code>onBtnShootDataSaveClicked</code> :1577-1588 / 导出 <code>onShootActionDataExportBtnClick</code> :1590-1596 → <code>genShootActionDataXml</code> :1603-1696</td><td>保存到内存字典 <code>m_shootActionDic[shootMovieID+action.m_id]</code>；导出 <code>FileReference.save(XML,"ACT_shootCfg.xml")</code>，XML 源 <code>getResXMLObject("ACT_shootCfg")</code>，按 id 排序，命中保存字典则覆盖属性。可拖拽</td></tr>
+<tr><td><strong>Boss动作</strong></td><td>读取 <code>onBtnBossActionRead</code> :997-1005 / 提交 <code>onBtnBossActionSubmit</code> :1007-1015</td><td>均用 <code>BossConfig.getInstance().getAction(int(actionId.text))</code>，仅本地对象修改，无协议、无导出</td></tr>
+<tr><td><strong>Boss技能</strong></td><td>读取 <code>onBtnBossSkillRead</code> :962-970 / 提交 <code>onBtnBossSkillSubmit</code> :948-960 / 播放 <code>onBtnBossSkillPlay</code> :944-946</td><td>读取/提交用 <code>getSkillInfo(int(skillId.text))</code>；提交时遍历 <code>releaseList</code> 对每项 <code>removeMonster(召唤怪ID)</code>（:956-959）。<strong>播放为空函数</strong></td></tr>
+<tr><td><strong>脚印</strong></td><td>读取 <code>onBtnFootDataReadClicked</code> :2069-2079 / 保存 <code>onBtnFootDataSaveClicked</code> :2057-2067</td><td>取 <code>getActionData("ACT_movie",-1,int(id.text))</code>，空提示"该特效不存在！"；"保存"只 writeData，不写字典也不导出（:2057-2067）</td></tr>
+<tr><td><strong>特效</strong></td><td>播放 <code>onBtnEffectDataPlayClicked</code> :2135-2153 / 读取 :2116-2133 / 保存 :2155-2166 / 导出 :2168-2174 → <code>genEffectActionDataXml</code> :2176-2256</td><td>播放：取 ACT_buff ActionData → <code>addEffect(effectID,effectID,1)</code> → 5 秒后 <code>removeEffect</code>（:2146-2152）；保存进 <code>m_effectActionDic[effectID]</code>；导出 <code>ACT_buff.xml</code>，源 <code>getResXMLObject("ACT_buff")</code>，按 id 排序。可拖拽</td></tr>
+<tr><td><strong>怪物AI</strong></td><td>读取 <code>onBtnMonAISkillRead</code> :2292-2295 / 提交 :2297-2311 / 招怪 :2287-2290</td><td><strong>唯一发包面板</strong>：读取→协议 29189；提交→协议 29191（字符串排除 MonID/ObjId，:2304）；招怪→协议 29192。回包由 <code>DebugPosition.updateAIdata</code> → <code>DebugSkillEditor.updateMonAIData</code> :2313-2316 回填</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>五、技能页发包与导出清单</h2>
+<div class="card">
+<table>
+<thead><tr><th>操作</th><th>协议 / 文件</th><th>实现</th></tr></thead>
+<tbody>
+<tr><td>怪物AI 读取</td><td><code>29189</code></td><td><code>DebugSend.requestMonAIInfo</code>（DebugSend.as:15-20）：<code>writeInt(MonID)</code> → SendData.sendGameData</td></tr>
+<tr><td>怪物AI 提交</td><td><code>29191</code></td><td><code>requestSubmitMonAI</code>（:22-28）：<code>writeInt(MonID)+writeUTF(字符串)</code></td></tr>
+<tr><td>怪物AI 招怪</td><td><code>29192</code></td><td><code>requestCallMon</code>（:30-35）：<code>writeInt(MonID)</code></td></tr>
+<tr><td>读取（伪造测试怪）</td><td>本地调用 <code>CallbackReceiver.monsterEnter</code>（775 处理器，:1348），非发包</td><td>ByteArray 写入测试怪：ID <strong>109527</strong>、名"测试怪物"、坐标 400/400、speed 68/40、dir=bioType=1、HP/maxHP=10000（:1328-1346）</td></tr>
+<tr><td>ActionData 导出</td><td><code>ACT_body.xml</code></td><td><code>FileReference.save</code>（:1160），源 <code>ACT_body</code>（:1182），结构 <code>&lt;ACT_body&gt;&lt;item id name nameH&gt;&lt;suit id name&gt;&lt;action .../&gt;</code></td></tr>
+<tr><td>飞行器导出</td><td><code>ACT_shootCfg.xml</code></td><td>:1594，源 <code>ACT_shootCfg</code>，按 id 排序</td></tr>
+<tr><td>特效导出</td><td><code>ACT_buff.xml</code></td><td>:2172，源 <code>ACT_buff</code>，按 id 排序；<code>isflip</code> 仅 &gt;0 时输出</td></tr>
+</tbody>
+</table>
+<p class="small">"保存"类按钮（ActionData/飞行器/特效）只写入内存字典供导出时覆盖，无服务端落盘协议；导出全部是客户端本地保存，无 URL、无上传。</p>
+</div>
+
+<h2>六、技能页源码缺陷 / 注意点</h2>
+<div class="card">
+<ul>
+<li><code>createFootDataPanel</code> :2054 把脚印面板按钮排布到 <code>m_effectPanel</code> 而非 <code>m_footPanel</code>，脚印面板两个按钮仍在默认 (0,0) 附近。</li>
+<li><code>createActionDataPanel</code> :1064-1076 创建两个 Label，但把"动作ID："赋给原本"怪物ID："的 <code>_loc4_</code>，<code>_loc8_</code> 从未设文本却被 addChild → 第二个输入区缺少可见标签；<code>classId</code> 输入实际用于怪物模式职业 ID，<code>inputActionId</code> 用于"使用动作"模式，与可见标签错位。</li>
+<li>字段拼写 <code>witdh</code>（非 width）、<code>disappearMoed</code> 贯穿映射表与导出 XML；<code>dJump</code> 属性无 <code>m_</code> 前缀（与 ActionData 类一致）。</li>
+<li>伪造测试怪字节流中 HP/maxHP 用 <code>writeInt(10000)</code>，而 <code>ByteArrayUtils.readEnemyData</code> 在 actID 之后以 <code>readUTF()</code> 读取 HP/maxHP（:540-543），类型不匹配，运行时可能抛 EOFError。</li>
+<li><code>onBtnBossSkillPlay</code> 为空函数；怪物AI 的"读取/提交/招怪"是技能页唯一真正发包的操作。</li>
+<li>隐藏技能按钮默认标签 2570020532（:1394）；特效播放移除延时 5000ms（:2152）；位图类型参数 3（:898/916/1135）。</li>
+</ul>
+</div>
+
+
+<h2 id="actpanel">七、动作数据面板（截图2，属于"技能"页）</h2>
+<div class="card">
+<p class="tag">DebugSkillEditor.as:57、133-194、1017-1366</p>
+<p>你发的截图2（字段 id / suitID / nameH / rID / fNum / width / x / y / dStiff / dival / dName / cJump，按钮 播放 / 提交 / 读取 / 动作ID / 使用 / 武器 / 关闭 / 替换 / 保存 / 导出）<strong>属于"技能"页的 ActionData 面板</strong>，由 <code>createActionDataPanel()</code>（:1017-1094）创建，点击"ActionData面板"按钮打开；不是时装页。</p>
+
+<h3>7.1 字段（m_actionDatakeysArr，:57）</h3>
+<table>
+<thead><tr><th>界面字段</th><th>内部属性</th><th>类型</th><th>skip</th><th>含义 / 消费点</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code>m_id</code></td><td>int</td><td>否</td><td>动作 ID；"读取"写入 <code>m_roleData.actID</code>（:1297），为 0 时强制改为 1（:1299-1302）</td></tr>
+<tr><td><code>suitID</code></td><td><code>m_suitId</code></td><td>int</td><td><strong>是</strong></td><td>时装/套装 ID；播放时写入 <code>GameData.me.suitSoulId</code>（:1108）；skip 表示不写入导出 XML</td></tr>
+<tr><td><code>nameH</code></td><td><code>m_nameH</code></td><td>int</td><td><strong>是</strong></td><td>名字高度偏移（<code>Player.as:861</code> 等消费）；不导出</td></tr>
+<tr><td><code>rID</code></td><td><code>m_rid</code></td><td>int</td><td>否</td><td>动作资源/帧 ID；导出 XML 中写为 <code>@rID</code>（:1233、1247）</td></tr>
+<tr><td><code>fNum</code></td><td><code>m_fNum</code></td><td>int</td><td>否</td><td>帧数；"提交"时 <code>m_width = 位图宽 / m_fNum</code>（:1138）</td></tr>
+<tr><td><code>width</code>（源码拼写 <code>witdh</code>）</td><td><code>m_width</code></td><td>int</td><td>否</td><td>单帧宽度；界面标签实际显示 <code>witdh：</code>（:1778 自动生成）</td></tr>
+<tr><td><code>x</code></td><td><code>m_x</code></td><td>int</td><td>否</td><td>X 偏移；导出 <code>@x = m_x</code>（:1236）</td></tr>
+<tr><td><code>y</code></td><td><code>m_y</code></td><td>int</td><td>否</td><td>Y 偏移；导出 <code>@y = m_y</code>（:1237）</td></tr>
+<tr><td><code>dStiff</code></td><td><code>m_dStiff</code></td><td>int</td><td>否</td><td>硬直帧数（<code>Player.as:1332、1722</code>）；导出 <code>@dStiff</code>（:1238）</td></tr>
+<tr><td><code>dival</code>（源码 <code>dIval</code>）</td><td><code>m_dIval</code></td><td>arr</td><td>否</td><td>帧间隔数组，逗号分隔字符串 → <code>ToNumberArray</code>；导出 <code>@dIval</code>（:1243）</td></tr>
+<tr><td><code>dName</code></td><td colspan="4" class="warn">源码未体现该字段；最接近的是 <code>cName</code> → <code>m_cName</code>（str，:189-193），用 <code>getResForBitmap(name,3)</code> 取位图（:1135），导出 <code>@cName</code>（:1259）。若截图确为 dName，疑为另一版本/OCR 差异。</td></tr>
+<tr><td><code>cJump</code></td><td colspan="4" class="warn">源码未体现；最接近的是 <code>dJump</code>（int，:179-183），仅当 &gt;0 时写入导出 XML（:1239-1242、1253-1256）。</td></tr>
+</tbody>
+</table>
+
+<h3>7.2 按钮（:1021-1094，回调 :1101-1366、:1734-1746）</h3>
+<table>
+<thead><tr><th>按钮</th><th>回调（行）</th><th>行为</th></tr></thead>
+<tbody>
+<tr><td><strong>播放</strong></td><td><code>onBtnActionDataPlayClicked</code> :1101-1121</td><td>非怪物模式：<code>me.isEditor=true</code> → 写入 <code>me.actID=id</code>、<code>me.suitSoulId=suitID</code> → 还原；怪物模式：按 <code>m_roleData.monsterId</code> 取怪，<code>actID==2</code> 时改 <code>desPos.x/dir</code> 后写 <code>actID</code>。<strong>不发协议</strong></td></tr>
+<tr><td><strong>提交</strong></td><td><code>onBtnActionDataSubmitClicked</code> :1123-1142</td><td>按 <code>m_monsterChecked</code> 取 <code>getPlayerActionData("ACT_body",classID,suitID,actID)</code> 或 <code>getMonsterActionData("ACT_monster",…)</code> → <code>writeData</code> 回写 → 按 <code>cName</code> 取位图并修正 <code>m_width</code> → <code>readData</code> 回填 → <code>System.setClipboard</code> 复制 XML 串</td></tr>
+<tr><td><strong>读取</strong></td><td><code>onBtnActionDataReadClicked</code> :1288-1366</td><td>写入 <code>m_roleData.actID/suitID</code>；非怪物按 <code>classID</code> 取 <code>ACT_body/ACT_weapon/ACT_weaponEff</code>；怪物模式按"怪物ID"取配置，若测试怪不存在或 ID≠<strong>109527</strong> 则用 ByteArray 手工构造测试怪数据并调 <code>CallbackReceiver.monsterEnter()</code>（:1331-1348）；最后回填三个面板。空数据提示"该动作不存在！"</td></tr>
+<tr><td><strong>动作ID</strong>（输入框）</td><td>登记为 <code>inputActionId</code>（:1073-1081）</td><td>与"使用动作"复选框共用：作为 <code>classID</code> 来源（:1307、:1744）。源码疑点：:1075 把标签文本覆盖为"动作ID："（原为"怪物ID："），:1066 的标签对象仍被 addChild</td></tr>
+<tr><td><strong>使用</strong>（复选框）</td><td><code>onMonsterChecked</code> :1734-1737</td><td>勾选 → <code>m_monsterChecked=true</code>（默认 false，:51），播放/提交/读取切到怪物分支</td></tr>
+<tr><td><strong>武器</strong></td><td><code>onWeaponBtnClick</code> :853-857</td><td>打开武器面板（<code>ACT_weapon</code>，字段 fNum/witdh/x/y/dIval/cName，:859-872/:889-905）与武器特效面板（<code>ACT_weaponEff</code>，:874-887/:907-923），各有"提交""播放"</td></tr>
+<tr><td><strong>关闭</strong></td><td><code>onBtnActionDataCloseClicked</code> :1275-1280</td><td>把 ActionData / 武器 / 武器特效三个面板 <code>visible=false</code></td></tr>
+<tr><td><strong>替换</strong></td><td><code>onSkillBtnClick</code> :1282-1286</td><td><code>SoulSkillControl.getInstance().openPanel()</code> + <code>changeSlot(当前武魂ID)</code>，打开魂技能替换面板</td></tr>
+<tr><td><strong>保存</strong></td><td><code>onSkillActionSaveBtnClick</code> :1144-1154</td><td>取 <code>ACT_body</code> 的 ActionData，以 key <code>classID+suitID+actID</code> 存入内存字典 <code>m_saveActionDic</code>（:1152）；仅内存，不落盘。提示"保存当前动作ID配置成功"/"当前没有保存的动作ID"</td></tr>
+<tr><td><strong>导出</strong></td><td><code>onSkillActionExportBtnClick</code> :1156-1162</td><td><code>FileReference.save(genActionDataXml(), "ACT_body.xml")</code>（:1160）→ 提示"导出配置成功"。XML 基于 <code>getResXMLObject("ACT_body")</code>（:1182），优先用 <code>m_saveActionDic</code> 中保存的值；<strong>x/y 导出时执行 <code>parseInt(text,10)-30</code> 修正</strong>（:388-391）</td></tr>
+</tbody>
+</table>
+<p class="small">该面板本身不发送协议。同类导出还有 <code>ACT_shootCfg.xml</code>（:1594）、<code>ACT_buff.xml</code>（:2172）。</p>
+</div>
+
+<h2>八、协议 / 资源 / 硬编码常量索引</h2>
+<div class="card">
+<table>
+<thead><tr><th>类别</th><th>值</th><th>出处 / 说明</th></tr></thead>
+<tbody>
+<tr><td>协议</td><td><code>275</code></td><td><code>sendGMCommand</code>（脚本页 <code>@</code>）→ <code>net/protocol/chat/Send.as:73-78</code></td></tr>
+<tr><td>协议</td><td><code>29189 / 29191 / 29192</code></td><td>怪物AI 读取/提交/召唤，<code>net/protocol/debug/DebugSend.as:17/24/32</code>，经 <code>SendData.sendGameData</code></td></tr>
+<tr><td>资源</td><td><code>ACT_body</code> / <code>ACT_monster</code> / <code>ACT_weapon</code> / <code>ACT_weaponEff</code> / <code>ACT_shootCfg</code> / <code>ACT_buff</code></td><td>动作/技能配置 XML，来自 <code>Global.g_ResourcesManager</code></td></tr>
+<tr><td>资源</td><td><code>propScene</code></td><td><code>DebugViewBase.as:49</code>，按 mapID 取地图名</td></tr>
+<tr><td>资源</td><td><code>GlobalResource.TEXTAREA</code></td><td>各面板背景（<code>DebugPosition.as:46</code>、<code>DebugSkillEditor.as:1756</code>、<code>DebugSuitEditor.as:216</code>）</td></tr>
+<tr><td>导出文件</td><td><code>ACT_body.xml</code> / <code>ACT_shootCfg.xml</code> / <code>ACT_buff.xml</code></td><td><code>FileReference.save</code>，不写固定路径</td></tr>
+<tr><td>SharedObject</td><td><code>savedData</code>（路径 <code>/</code>）</td><td><code>SharedUtilRoot.as:34/88</code>；时装图片读取（<code>DebugeClient.showFashion</code> :139-148）</td></tr>
+<tr><td>URL</td><td><code>http://127.0.0.1:8765</code></td><td><code>SunCePKTrainer.as:30、135</code>（本 F2 面板不直接使用）</td></tr>
+<tr><td>数值</td><td>测试怪 ID <code>109527</code>；窗口 <code>1000-width / y=200</code>；面板 <code>(-200,-100,200,300)</code>；位图类型参数 <code>3</code>；导出 x/y <code>-30</code></td><td>见正文各处</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>九、源码疑点 / 注意事项</h2>
+<div class="card">
+<ul>
+<li><code>DebugPosition.as:75/79</code> 重复设置 <code>m_scriptView.y=20</code>，技能页/时装页未设 y，可能与页签重叠。</li>
+<li><code>windowClose()</code> 只关闭基本页；<code>DebugViewBase.close()</code> 只移除"地图网格"按钮监听，两个区域按钮监听未移除。</li>
+<li><code>DebugViewMask.update()</code> :150-152 三次都写 <code>m_textAreaIdle.text</code>；3 个"清空"按钮只声明未创建，回调为空；3 个历史字段未使用。</li>
+<li><code>DebugViewScript</code> :72-75 <code>s_inputHistory.slice(0,50)</code> 返回值被丢弃，历史实际不会裁剪；"清空"只清输出区。</li>
+<li><code>DebugSuitEditor</code> :192 的 <code>writeData</code> 返回值被 :193 <code>getXmlStr</code> 覆盖；<code>getXmlStr</code> 对 x/y 做 <code>-30</code>；case 13 使用 type 21（与 case 3 相同，疑似笔误）。</li>
+<li><code>DebugSkillEditor</code> :1075 把"怪物ID："标签覆盖为"动作ID："；字段拼写 <code>witdh</code>/<code>dIval</code>/<code>dJump</code> 与截图 <code>width</code>/<code>dival</code>/<code>cJump</code> 不一致；<code>dName</code> 源码未体现。</li>
+<li><code>staticCFG.isShowAttackArea/isShowHurtArea</code> 默认 0（<code>staticCFG.as:85/87</code>），但基本页构造强制设为 1；点击循环 1→2→0→1，其中 <strong>2 才是真正绘制</strong>。</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

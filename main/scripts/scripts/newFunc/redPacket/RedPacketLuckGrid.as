@@ -1,0 +1,83 @@
+package newFunc.redPacket
+{
+   import data.PlayerData;
+   import flash.display.MovieClip;
+   import flash.events.MouseEvent;
+   import ui.options.OptionsControl;
+   import uiComponent.text.F_label;
+   
+   public class RedPacketLuckGrid
+   {
+      
+      private var m_content:MovieClip;
+      
+      private var m_index:int;
+      
+      private var m_txtName:F_label;
+      
+      private var m_txtGold:F_label;
+      
+      private var m_mcLuck:MovieClip;
+      
+      private var m_mcHead:MovieClip;
+      
+      private var m_data:Object;
+      
+      public function RedPacketLuckGrid(param1:int, param2:MovieClip)
+      {
+         super();
+         m_content = param2;
+         m_index = param1;
+         initPanel();
+      }
+      
+      private function initPanel() : void
+      {
+         m_txtName = new F_label(m_content["fla_txtName"]);
+         m_txtName.textField.mouseEnabled = true;
+         m_txtName.textField.selectable = false;
+         m_txtName.textField.addEventListener("click",onShowOption);
+         m_txtGold = new F_label(m_content["fla_txtGold"]);
+         m_mcLuck = m_content["fla_mcLuck"];
+         m_mcLuck.visible = false;
+         m_mcHead = m_content["fla_mcHead"];
+         m_mcHead.gotoAndStop(1);
+         this.m_content.visible = false;
+      }
+      
+      private function onShowOption(param1:MouseEvent) : void
+      {
+         var _loc2_:PlayerData = null;
+         if(m_data)
+         {
+            _loc2_ = new PlayerData();
+            _loc2_.id = m_data.id;
+            _loc2_.name = m_data.name;
+            OptionsControl.getInstance().showList(3,_loc2_);
+         }
+      }
+      
+      public function setData(param1:Object, param2:Boolean) : void
+      {
+         if(!param1)
+         {
+            m_content.visible = false;
+            return;
+         }
+         m_data = param1;
+         this.m_txtName.htmlText = getPlayerLink(param1.name);
+         this.m_txtGold.text = param1.gold.toString();
+         this.m_mcHead.gotoAndStop(param1.sex);
+         m_mcLuck.visible = this.m_index == 0 && param2;
+         m_content.visible = true;
+      }
+      
+      private function getPlayerLink(param1:String) : String
+      {
+         var _loc2_:String = "<a href=\"event:" + ("0," + param1) + "\">";
+         var _loc3_:String = "</a>";
+         return _loc2_ + param1 + _loc3_;
+      }
+   }
+}
+

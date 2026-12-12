@@ -1,0 +1,68 @@
+package func.yecha.data
+{
+   import cfg.Global;
+   import flash.utils.Dictionary;
+   
+   public class YechaGPRewardConfigData
+   {
+      
+      private static var g_instance:YechaGPRewardConfigData;
+      
+      private const XML_NAME:String = "propYechaGPReward";
+      
+      private var m_dic:Dictionary = new Dictionary();
+      
+      private var m_length:int = 0;
+      
+      public function YechaGPRewardConfigData()
+      {
+         var _loc1_:Object = null;
+         var _loc2_:Object = null;
+         var _loc3_:YechaGPRewardConfigDataItem = null;
+         super();
+         if(g_instance)
+         {
+            throw Error("单例");
+         }
+         _loc1_ = Global.g_ResourcesManager.getResXMLObject("propYechaGPReward");
+         if(!_loc1_)
+         {
+            throw Error("夜叉GP奖励配置不存在");
+         }
+         for each(_loc2_ in _loc1_)
+         {
+            if(_loc2_ && !(_loc2_ is String))
+            {
+               _loc3_ = new YechaGPRewardConfigDataItem(_loc2_);
+               m_dic[_loc3_.id] = _loc3_;
+               m_length = m_length + 1;
+            }
+         }
+      }
+      
+      public static function getInstance() : YechaGPRewardConfigData
+      {
+         if(g_instance)
+         {
+            return g_instance;
+         }
+         g_instance = new YechaGPRewardConfigData();
+         return g_instance;
+      }
+      
+      public function getItem(param1:int) : YechaGPRewardConfigDataItem
+      {
+         if(!m_dic[param1])
+         {
+            return null;
+         }
+         return m_dic[param1] as YechaGPRewardConfigDataItem;
+      }
+      
+      public function getDicLength() : int
+      {
+         return m_length;
+      }
+   }
+}
+

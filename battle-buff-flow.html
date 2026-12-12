@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>战斗链路图谱 · 怪物受伤与角色 Buff</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#17243b;--muted:#596b84;--line:#d9e2ef;--blue:#2563eb;--red:#b42338;--redbg:#fff1f3;--green:#087c62;--greenbg:#ecfdf5;--purple:#7151c5;--shadow:0 10px 30px #20345d0b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--blue);text-underline-offset:4px}header{background:linear-gradient(120deg,#12233f,#244f83);color:white;padding:52px max(24px,calc((100% - 1180px)/2)) 44px}header p{color:#d0e0f5;max-width:850px}h1{font-size:clamp(26px,4vw,40px);line-height:1.4;margin:12px 0}h2{font-size:25px;margin:0 0 8px}h3{margin:0 0 10px;font-size:18px}h4{margin:0 0 6px;font-size:16px}p{margin:8px 0}.eyebrow{font-size:12px;letter-spacing:3px;color:#a5cfff}.meta{font-size:12px;color:#c2d5ef}.nav{position:sticky;top:0;z-index:2;background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:12px max(24px,calc((100% - 1180px)/2));overflow-x:auto;white-space:nowrap}.nav a{text-decoration:none;font-weight:600}.nav button{margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:6px 14px;background:white;color:var(--ink);cursor:pointer;white-space:nowrap}main{max-width:1228px;margin:auto;padding:30px 24px 60px}section{margin-bottom:30px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow)}.intro{color:var(--muted);margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.summary{border-top:4px solid var(--blue)}.summary:nth-child(2){border-color:var(--green)}.summary:nth-child(3){border-color:var(--purple)}.summary p{color:var(--muted)}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.pill{border:1px solid var(--line);border-radius:30px;padding:3px 12px;font-size:12px;background:#f8faff}.pill.net{background:var(--redbg);border-color:#efbcc6;color:var(--red)}.pill.local{background:#eff6ff;color:#2456b8}.pill.result{background:var(--greenbg);color:var(--green)}.flow{max-width:1000px;margin:0 auto}.step{border:1px solid #cbdaf1;background:#f5f9ff;border-radius:12px;padding:16px 20px;position:relative}.step p{margin:4px 0}.step code,.step small{display:block}.step small{color:var(--muted)}.step.net{border-color:#efb3c0;background:var(--redbg)}.step.net .label{color:var(--red)}.step.result{border-color:#a7dcca;background:var(--greenbg)}.label{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--blue);display:block;margin-bottom:5px}.arrow{text-align:center;font-size:23px;line-height:1.3;color:#8396b3;padding:7px}.arrow span{font-size:12px;margin-right:10px;vertical-align:middle}.branch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.branch.three{grid-template-columns:repeat(3,minmax(0,1fr))}.branch-title{text-align:center;color:var(--muted);font-size:12px;margin-bottom:8px}.merge{text-align:center;padding:10px;color:var(--muted);font-size:12px}.note{border-left:4px solid var(--purple);padding:12px 16px;background:#f7f4ff;border-radius:0 8px 8px 0;margin:18px 0}.note strong{color:#6444b0}code{font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);background:#f5f8fc}td,th{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}.table-wrap{overflow-x:auto}.dir{font-weight:700;color:var(--red);white-space:nowrap}.sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.source{padding:14px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}.source a{font-size:13px}.source small{display:block;color:var(--muted)}details{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px 16px}summary{font-weight:650;cursor:pointer}ul,ol{padding-left:23px}footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 30px}.num{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#e4edff;color:var(--blue);margin-right:8px;font-size:12px}.path{color:var(--muted);font-size:12px}.split-note{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:760px){.grid,.branch,.branch.three,.sources{grid-template-columns:1fr}.panel{padding:18px}.nav{gap:16px}main{padding:22px 14px}.step{padding:14px}.branch{gap:12px}.branch-title{text-align:left}header{padding:32px 22px}.nav button{display:none}}
+@media print{body{background:white;font-size:11px}.nav{display:none}header{background:white;color:var(--ink);padding:20px}header p,.meta,.eyebrow{color:var(--muted)}main{padding:10px}.panel{box-shadow:none;padding:16px}section{break-before:auto}.step,.source,tr{break-inside:avoid}a{color:inherit}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}footer{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">SOURCE CODE · FLOW ATLAS</div>
+<h1>怪物受伤判定 &amp; 角色 Buff 流程</h1>
+<p>从本地命中检测到服务器结果落地，再到 Buff 获取、生效与清理。沿箭头自上而下阅读；红色区域突出所有已确认的网络交互。</p>
+<div class="meta">分析日期：2026-10-16 · 源码快照：d797061f787dbc70785dfbcbe09d114f6619c9ea · 客户端 ActionScript 静态分析</div>
+</header>
+<nav class="nav" aria-label="文档导航"><a href="#overview">总览</a><a href="#damage">怪物受伤</a><a href="#monster-attack">怪物攻击玩家</a><a href="#buff">Buff 流程</a><a href="#protocols">协议表</a><a href="#scenarios">触发场景</a><a href="#addbuff">效果验证</a><a href="#sources">源码索引</a><a href="battle-buff-context.txt">文本上下文</a><button type="button" onclick="window.print()">打印 / 导出 PDF</button></nav>
+<main>
+<section id="overview">
+<div class="grid">
+<article class="panel summary"><h3>01 · 命中候选 ≠ 最终伤害</h3><p>客户端按阵营、状态、碰撞范围选出候选目标并上报。玩家直接攻击怪物分支最终将服务器 finalHP 写入怪物血量。</p></article>
+<article class="panel summary"><h3>02 · 血量与表现分阶段处理</h3><p>AttackControl 更新战斗数据，HurtActControl 分派受击表现；飘字、动作和位移可等待伤害延迟计时器。</p></article>
+<article class="panel summary"><h3>03 · Buff 有三类入口</h3><p>服务器下发、本地直接 addBuff、纯客户端 addClientBuff。添加到本地容器本身不会自动发送网络请求。</p></article>
+</div>
+<div class="legend"><span class="pill local">蓝色 · 本地逻辑</span><span class="pill net">红色 · 网络 / 服务器</span><span class="pill result">绿色 · 结果 / 生命周期</span><span class="pill">C→S 上报 / S→C 下发</span></div>
+<div class="note"><strong>分析边界：</strong>当前链路来自客户端函数实现与协议注册。服务器内部伤害公式、命中复核、Buff 触发概率及叠加规则未在本次源码证据中确认。源码位置中的行号是此快照的定位参考；浏览器源码链接打开文件，精确行号请在编辑器中查看。</div>
+</section>
+
+<section id="damage" class="panel">
+<h2>01 / 怪物受到伤害</h2><p class="intro">主链：技能释放 → 本地筛选与碰撞 → 上报候选 → 接收结果 → 更新血量 → 播放受击表现。</p>
+<div class="flow">
+<div class="step"><span class="label">入口 · 技能释放</span><h4><span class="num">1</span>角色进入技能动作</h4><code>SkillMeActControl → StateSkillRelease</code><small>释放动作通过 MessageControl.sendSkillCMD 发送技能消息；到达 hitDelay 时触发 startHistest。</small></div>
+<div class="arrow">↓</div>
+<div class="step net"><span class="label">C→S · 1282</span><h4>上报技能释放</h4><code>MessageControl.sendSkillCMD → NetEventManager → Send.playThrow</code><small>包含技能、方向、位置、选点等数据。此消息与后续命中列表上报属于不同步骤。</small></div>
+<div class="arrow"><span>按伤害载体分支</span>↓</div>
+<div class="branch">
+<div><div class="branch-title">A · 直接技能</div><div class="step"><h4>skillHitTestNow</h4><p>按 targetType 和阵营选取敌方、友方、自身或中立候选。</p><small>过滤死亡、不可攻击的倒地状态、Buff.blockHurtAct 等；技能目标遍历另有排除当前玩家 ID 的条件。</small><p>通过后执行 <code>testSkillCube / testSkillCircle</code></p></div><div class="arrow">↓</div><div class="step net"><span class="label">C→S · 36864</span><h4>上报直接技能命中列表</h4><code>sendSkillHitTestNowMsg → NetEventManager → Send.playerAttack</code></div></div>
+<div><div class="branch-title">B · 飞行物</div><div class="step"><h4>bulletHitTestNow</h4><p>按 hitType 和阵营选取候选，检查死亡、倒地、Buff 阻挡等状态。</p><small>存在 canAtkUpBuff、特殊模式例外，以及单目标数量限制。子飞行物唤醒另走专用路径。</small><p>通过后执行 <code>testBulletCube</code></p></div><div class="arrow">↓</div><div class="step net"><span class="label">C→S · 1304</span><h4>上报飞行物命中列表</h4><code>sendBulletHitTestNowMsg → NetEventManager → Send.flyItemHitAttack</code></div></div>
+</div>
+<div class="merge">两条本地检测路径：未通过过滤 / 未碰撞 → 不加入命中列表；列表非空时才进入相应上报。</div>
+<div class="arrow">↓</div>
+<div class="step net"><span class="label">服务器处理 · 内部实现不可见</span><h4>返回战斗结果</h4><p>客户端接收命中结果、伤害量、最终 HP、暴击标记、受击动作、位移等。</p><small>结果中的未命中 / 未生效列表 → noBefallAttack / noHitAttack，按结果码展示反馈。</small></div>
+<div class="arrow">↓</div>
+<div class="branch three">
+<div class="step net"><span class="label">S→C · 36865</span><h4>玩家攻击怪物</h4><code>CallbackReceiver.playerAttackMonster<br>→ AttackControl.playerAttackMonster</code><p>检查目标存在且未死亡、攻击者存在，读取技能配置。</p><small>该分支最终直接采用服务器 finalHP；生成 HurtData。</small></div>
+<div class="step net"><span class="label">S→C · 36872</span><h4>飞行物命中怪物</h4><code>CallbackReceiver.flyItemHit<br>→ AttackControl.flyItemHit</code><p>读取飞行物和目标，生成 HurtData，更新 HP / MP。</p><small>HP 使用本地扣减，并在锁血或扣至零但 finalHP 大于零等条件下采用 finalHP。</small></div>
+<div class="step net"><span class="label">S→C · 36875</span><h4>怪物攻击怪物</h4><code>CallbackReceiver.monsterAttackMonster<br>→ AttackControl.monsterAttackMonster</code><p>生成 HurtData，按伤害扣减 HP / MP。</p><small>锁血或扣至零但 finalHP 大于零时按 finalHP 修正；实现与玩家直攻分支不同。</small></div>
+</div>
+<div class="arrow">↓</div>
+<div class="step result"><span class="label">结果落地</span><h4>存活 / 死亡分支</h4><p>死亡时进入对应死亡动作、普通怪 onDeath 或 Boss 移除流程；Buff 在对应死亡阶段清理。存活时继续处理受击反馈。</p><small>数据更新先于受击表现；不同来源分支的死亡标记与清理时机并非完全一致。</small></div>
+<div class="arrow">↓</div>
+<div class="step"><span class="label">表现分派</span><h4>HurtActControl</h4><p><b>动作 -2：</b>NoHurtAct；<b>动作 -1：</b>HurtActSupper / HurtActBulletSuper；<b>其他：</b>怪物直击 HurtActMonster / 飞行物 HurtActBullet。</p><small>按处理器同步延迟计时器，播放飘字、特效、音效、受击动作与位移；Buff.blockHurtAct 也参与动作阶段检查。</small></div>
+</div>
+<div class="note"><strong>旁路 · 持续伤害：</strong>BuffChangeHPMPConstant 可按 interval 在本地更新 HP / MP 并显示飘字，这不是再次执行直接技能碰撞与命中列表上报。</div>
+<details><summary>阅读时需要保留的实现差异</summary><ul><li>playerAttackMonster 虽先计算扣血，但随后无条件执行 <code>_loc13_ = param2</code>，因此最终 HP 取服务器 finalHP。</li><li>同一分支中 MP 扣减语句出现两次（约第 447、503 行）。这是静态代码现象，尚未通过运行验证其影响。</li><li>blockHurtAct 既用于本地候选过滤，也用于受击动作处理；不能把所有调用都理解为“撤销服务器伤害”。</li><li>飞行物和怪物互攻分支的 HP 落地逻辑与玩家直攻不同，不应统一概括为无条件覆盖 finalHP。</li></ul></details>
+</section>
+
+<section id="monster-attack" class="panel">
+<h2>02 / 怪物攻击玩家</h2><p class="intro">与玩家攻击怪物相反：客户端不上报命中列表。clientAI 怪只发送“施法”(1332)，服务器自行判定命中并把结果整包回给 36866。</p>
+<div class="flow">
+<div class="step"><span class="label">客户端 AI · 仅 clientAI 怪</span><h4><span class="num">1</span>移动帧检查出招</h4><code>MoveAllPlayerControl:807—822 → MonsterSkillAIManager.checkAttack:29</code><small>条件：clientAI=true、curSkillID==0、actID∈{1,2,3}、canCheckAttack 时间门。预检排除：我方 HP≤0 / 我方倒地(actID==12) / 我方 blockHurtAct（:43，玩家无敌时 AI 不选打）。</small></div>
+<div class="arrow">↓</div>
+<div class="step"><span class="label">选招</span><h4>checkCastSkill:55—119</h4><p>AI_ATTACK_STATE 走连招表 currComboSkillList；否则 priorSkillList 逐个找 coolTime==0 的技能。</p><small>进入攻击态前需 checkSkillAttackRoles 命中预演：skillHitTest 几何判定或 checkAIBulletCube 子弹盒（只判 GameData.me 单人）。</small></div>
+<div class="arrow">↓</div>
+<div class="step net"><span class="label">C→S · 1331 / 1332</span><h4>上报移动与施法</h4><code>Send.monsterMove (game/Send.as:79)<br>Send.monsterCastSkill (game/Send.as:94)</code><small>参数：怪物ID、技能ID、坐标、panelDir、目标坐标。<b>此包不携带命中列表</b>；type 6 技能改为本地跳起动作。</small></div>
+<div class="arrow">↓</div>
+<div class="step net"><span class="label">S→C · 36870</span><h4>施法前摇</h4><code>CallbackReceiver.monsterAttackPrepare:1270<br>→ SkillActOtherRoleControl.monsterPrepareSkill:97</code><p>Boss 走 BigBossControl.playBossSkill；普通怪按 prepareTime 走 actSkill。</p><small>强制校正怪物坐标 / 朝向（服务器拉怪 :135—141）、killHurtActByRoleID、curSkillID=技能ID；prevEffect 非 0 播前置场景特效；技能配置缺失直接 throw。</small></div>
+<div class="arrow"><span>服务器内部判定命中 · 不可见</span>↓</div>
+<div class="step net"><span class="label">S→C · 36866</span><h4>攻击结果落地</h4><code>CallbackReceiver.monsterAttackPlayer:1316—1480</code><p>包头同步怪物位置 / 朝向 / HP；monsterCaseSkill 播技能表现。</p><small>命中列表逐项：目标 ID ≥ 0 → monsterAttackPlayer(:1443)；ID &lt; 0 → monsterAttackMonster(:1462)，同包可混合玩家与怪物目标。列表后为未命中数组 → noBefallAttack(:1471—1479)。clientAI 怪命中数为 0 时 aiState 复位 AI_IDEL_STATE(:1376—1385)。</small></div>
+<div class="arrow"><span>玩家分支（ID ≥ 0）</span>↓</div>
+<div class="step"><span class="label">数据更新</span><h4>AttackControl.monsterAttackPlayer:317—379</h4><p>守卫：怪物存在且未死；玩家存在即处理（未显式检查 HP&gt;0）。构建 HurtData（攻击者=怪物，受击者=玩家）。</p><small>本地扣血 HP − damage(:344)；扣非正且 finalHP&gt;0、或锁血 lockHPAdd 时改用 finalHP(:345—352)。死亡：hurterAction=10、isDead=true、finalHP≤0 时清 Buff 容器(:353—363)。updateMeUI 刷新血条；hurterHMove==0 时强制落地 forceRemoveJumpUpAndDown(:370—377)。</small></div>
+<div class="arrow">↓</div>
+<div class="step result"><span class="label">表现分派</span><h4>addHurtData → HurtActNormal</h4><p>受击者是玩家（id&gt;0），HurtActControl:73 选 HurtActNormal。</p><small>受击动作 / 飘字 / 位移处理与玩家互攻共用同一实现；setDamageDelayMsgArrive 协调伤害延迟计时器。</small></div>
+</div>
+<div class="grid" style="margin-top:22px">
+<div class="step net"><span class="label">S→C · 36871</span><h4>场景物件攻击玩家</h4><code>sceneItemAttackPlayer:1482</code><p>数据源为 SceneItemData，同样复用 AttackControl.monsterAttackPlayer(:1555)。</p></div>
+<div class="step net"><span class="label">S→C · 36867</span><h4>玩家攻击玩家（对照）</h4><code>playerAttackPlayer:260</code><p>同样本地扣血+条件覆盖 finalHP；差异是没有强制落地与 setDamageDelayMsgArrive。</p></div>
+<div class="step net"><span class="label">S→C · 独立协议</span><h4>全局死亡 / 复活</h4><code>onPlayerDead:1561 / onPlayerReLive:1574</code><p>置 isDead 与 HP=0；复活清 addHurtTime，不走 36866 分支。</p></div>
+</div>
+<div class="note"><strong>关键差异：</strong>玩家攻击客户端负责候选筛选并上报（36864），服务器只复核；怪物攻击客户端只报施法意图（1332），命中、伤害、finalHP 全部由服务器计算后下发。clientAI 仅提前驱动表现与请求时机，serverAI 怪完全由服务器主动下发 36870/36866。noBefallAttack 的结果码（-13 / -9）只影响受击特效，不扣血。</div>
+<details><summary>阅读时需要保留的实现差异</summary><ul><li>monsterAttackPlayer 未显式检查玩家 HP&gt;0，倒地 / 死亡玩家仍可能被处理受击，仅靠服务器不下发该目标来避免。</li><li>monsterAttackPlayer 的本地扣血允许 finalHP 在“扣非正”与“锁血”时覆盖，与 playerAttackMonster 的无条件覆盖不同。</li><li>怪物技能配置缺失时 monsterPrepareSkill:113 直接 throw Error，线上可能造成技能表现中断，属于已知脆弱点。</li><li>checkSkillAttackRoles 只预演 GameData.me 单人；多玩家场景下 AI 对其他玩家的命中倾向不可见。</li></ul></details>
+</section>
+
+<section id="buff" class="panel">
+<h2>03 / 角色获取 Buff</h2><p class="intro">三类入口汇聚到角色容器；红色同步节点和本地生命周期分开显示。</p>
+<div class="flow">
+<div class="branch three">
+<div><div class="branch-title">A · 服务器下发</div><div class="step net"><span class="label">S→C · 新增 / 同步</span><h4>Buff 协议入口</h4><p><b>1298</b> playBringBuff<br><b>1311</b> updateBuffMeToMe<br><b>1308</b> switchBuffAllToMe<br><b>1309</b> updateNoviceBuffToOther</p><small>解析角色、Buff ID、剩余时间及该协议携带的附加数据。</small></div></div>
+<div><div class="branch-title">B · 本地直接添加</div><div class="step"><span class="label">本地入口</span><h4>直接调用 addBuff</h4><p>障碍物效果、部分受击保护、旅行者逻辑、怪物保护等。</p><small>调用此入口本身不自动向服务器发包。</small></div></div>
+<div><div class="branch-title">C · 纯客户端 Buff</div><div class="step"><span class="label">本地入口</span><h4>addClientBuff</h4><p>要求实现 IClientBuff；用于引导、拖动、观战等限制。</p><small>查找玩家 / 怪物，必要时回退观战玩家列表；创建容器后直接进入下方“容器接收”。</small></div></div>
+</div>
+<div class="arrow"><span>A / B 汇合</span>↓</div>
+<div class="step"><span class="label">入口校验</span><h4>BuffControl.addBuff</h4><p>忽略 Buff 7016；按角色 ID 查找玩家或怪物；目标不存在或 HP ≤ 0 时返回。</p><small>必要时创建 BuffContainer 并注册 TweenControl；随后尝试 disperseBuff(param1)。</small></div>
+<div class="arrow">↓</div>
+<div class="step"><span class="label">配置与实例</span><h4>readBuffCFG → getBuffByType</h4><p>从 constCFG.BUFF 资源读取 / 克隆配置，再写入目标、施加者、持续时间、属性参数、changeValue、皮肤 ID。</p><small>按 buffType 实例化；无对应实现时返回。时间与数值配置区分玩家 / 怪物；groupId 决定容器分组键与互斥数组。</small></div>
+<div class="arrow"><span>C 在此汇入</span>↓</div>
+<div class="step"><span class="label">容器接收</span><h4>BuffContainer.addBuff</h4><p>处理 clearBuffArr 中已有 Buff：disperse → removeBuff；随后按 IBuff.id 存入字典。</p><small>服务端类 Buff 的 IBuff.id 返回 data.group；未配置 groupId 时默认使用原始 Buff ID。不要混淆配置 ID 与容器键。</small></div>
+<div class="arrow">↓</div>
+<div class="step result"><span class="label">生效与表现</span><h4>具体 Buff 初始化 / resetBuffEffects</h4><p>按具体实现设置行为限制、速度、模型、HP / MP 效果与视觉表现；挂载特效、颜色、描边。</p><small>部分行为在构造初始化发生。容器监听 complete，刷新角色信息，按需重新检查锁血与受击特效。</small></div>
+<div class="arrow">↓</div>
+<div class="step result"><span class="label">生命周期</span><h4>TweenControl → BuffContainer.refresh → Buff.refresh</h4><p>持续效果按 interval 执行；普通计时递减，时间 -1000 对应基础类的无时限标记；也可由配置 check 条件触发结束。</p><small>结束：onComplete → complete 事件 → removeBuff → destroy；对应实现收尾，清除效果。</small></div>
+</div>
+<div class="grid" style="margin-top:22px">
+<div class="step net"><span class="label">S→C · 1340</span><h4>更新已有 Buff</h4><code>updateBuff</code><p>定位目标容器中的 Buff；当前实现处理剩余时间更新。</p></div>
+<div class="step net"><span class="label">S→C · 1299</span><h4>移除 Buff</h4><code>removeBuff</code><p>原始 Buff ID 查配置并转成 group，移除对应实例；持续 HP / MP 类可按附加参数补算。</p></div>
+<div class="step"><span class="label">本地清理</span><h4>死亡 / 切图 / 互斥覆盖</h4><p>按实际调用路径移除实例或销毁整个容器；切图清理还受 scope 和具体循环实现影响。</p></div>
+</div>
+<details open><summary>Buff 相关的主动请求</summary><div class="table-wrap"><table><thead><tr><th>触发点</th><th>调用链</th><th>网络含义</th></tr></thead><tbody><tr><td>Q / E 切换特定武魂 Buff</td><td><code>KeyControl.changeQEBuff → Send.sendPlayerChangeBuff</code></td><td><span class="dir">C→S 1345</span>，发送切换序号，后续结果由服务器同步。</td></tr><tr><td>满足 DelayEvent 与对应按键状态</td><td><code>BuffControl.checkDelayBuff → Send.sendDelayBuff</code></td><td><span class="dir">C→S 1339</span>，发送 Buff ID 和事件参数。</td></tr></tbody></table></div></details>
+<div class="note"><strong>避免误标：</strong>多个 Buff 类调用的 MessageControl.sendBuffPos 在当前实现中为空，不属于已执行的网络发送。GirlBuffControl.addBuffToPlayer 同样为空，不能当作实际添加入口。</div>
+</section>
+
+<section id="protocols" class="panel"><h2>04 / 服务器交互速查</h2><p class="intro">协议号均来自 fight/Send.as 的缓冲区创建或 fight/CallbackReceiver.as 的 Gateway.register。</p>
+<div class="table-wrap"><table><thead><tr><th>方向</th><th>协议号</th><th>函数</th><th>作用</th></tr></thead><tbody>
+<tr><td class="dir">C→S</td><td>1282</td><td><code>playThrow</code></td><td>释放技能。</td></tr>
+<tr><td class="dir">C→S</td><td>36864</td><td><code>playerAttack</code></td><td>直接技能候选命中列表；角色与场景物件总数最多 20。</td></tr>
+<tr><td class="dir">C→S</td><td>1304</td><td><code>flyItemHitAttack</code></td><td>飞行物候选命中列表；角色与场景物件总数最多 20。</td></tr>
+<tr><td class="dir">S→C</td><td>36865</td><td><code>playerAttackMonster</code></td><td>玩家攻击结果，按目标 ID 分流玩家 / 怪物。</td></tr>
+<tr><td class="dir">S→C</td><td>36872</td><td><code>flyItemHit</code></td><td>飞行物命中结果。</td></tr>
+<tr><td class="dir">S→C</td><td>36875</td><td><code>monsterAttackMonster</code></td><td>怪物互攻结果。</td></tr>
+<tr><td class="dir">S→C</td><td>1298</td><td><code>playBringBuff</code></td><td>给目标添加下发的 Buff。</td></tr>
+<tr><td class="dir">S→C</td><td>1311 / 1308 / 1309</td><td><code>updateBuffMeToMe / switchBuffAllToMe / updateNoviceBuffToOther</code></td><td>本人 / 非本人批量 / 其他角色 Buff 同步。</td></tr>
+<tr><td class="dir">S→C</td><td>1340 / 1299</td><td><code>updateBuff / removeBuff</code></td><td>更新已有 Buff / 按分组键移除。</td></tr>
+<tr><td class="dir">C→S</td><td>1345 / 1339</td><td><code>sendPlayerChangeBuff / sendDelayBuff</code></td><td>切换 Buff 请求 / 延迟 Buff 事件请求。</td></tr>
+<tr><td class="dir">C→S</td><td>1331 / 1332</td><td><code>monsterMove / monsterCastSkill</code></td><td>怪物出招前姿态同步 / 怪物施法意图（不含命中列表）。</td></tr>
+<tr><td class="dir">S→C</td><td>36870</td><td><code>monsterAttackPrepare</code></td><td>怪物技能前摇与坐标校正；Boss 与普通怪分支不同。</td></tr>
+<tr><td class="dir">S→C</td><td>36866</td><td><code>monsterAttackPlayer</code></td><td>怪物攻击结果：同包可含玩家与怪物目标，附未命中数组。</td></tr>
+<tr><td class="dir">S→C</td><td>36871</td><td><code>sceneItemAttackPlayer</code></td><td>场景物件攻击玩家，复用 monsterAttackPlayer 落地逻辑。</td></tr>
+</tbody></table></div>
+<details><summary>外围发送接口（已确认定义，未纳入主链）</summary><p><code>sendPlayerAttackPrepare:36868</code> 为技能准备；<code>sendFlyItemAttackFlyItem:36880</code> 为飞行物互碰；<code>plug_in_add_buff:1321</code>、<code>sendBuffDisappear:36885</code> 为已定义的 Buff 相关接口，不能仅凭定义确认其正常业务调用时机。</p></details>
+</section>
+
+<section id="scenarios" class="panel"><h2>05 / Buff 触发场景举例</h2><p class="intro">补充扫描：前端已确认的请求条件、同步入口及本地添加场景。请求不等于服务器必定新增 Buff。</p>
+<div class="table-wrap"><table><thead><tr><th>入口</th><th>具体场景</th><th>触发条件 / 行为</th><th>源码定位（main/scripts/scripts 下）</th></tr></thead><tbody>
+<tr><td class="dir">服务器请求</td><td>Q/E 切换特定武魂状态</td><td>按 keyBuff 计算切换序号，发送 1345。</td><td><code>control/KeyControl.as:265</code></td></tr>
+<tr><td class="dir">服务器请求</td><td>特定技能冷却完成</td><td>有 cdAddBuff 配置且冷却归零，发送 1346；不在这里直接添加。</td><td><code>control/skill/SkillActControl.as:901—946</code></td></tr>
+<tr><td class="dir">服务器请求</td><td>已有 Buff 的延迟事件</td><td>按 J 等入口检查 DelayEvent，发送 1339；可能是已有状态事件。</td><td><code>control/KeyControl.as:302<br>control/buff/BuffControl.as:463</code></td></tr>
+<tr><td class="dir">服务器下发</td><td>指定目标新增或状态列表同步</td><td>1298 新增；1311 本人、1308 非本人批量、1309 其他角色同步。具体服务端玩法时机不能仅凭入口确认。</td><td><code>net/protocol/fight/CallbackReceiver.as:1004—1265</code></td></tr>
+<tr><td>本地 addBuff</td><td>PK 受击恢复保护</td><td>满足倒地/恢复动作条件后添加 701（无敌），500ms。</td><td><code>control/hurt/act/HurtActNormal.as:330<br>control/hurt/act/HurtActBullet.as:311</code></td></tr>
+<tr><td>本地 addBuff</td><td>怪物等待出场与出场保护</td><td>有出场动作时先加 702，后按 noHurtTime 重加或移除。</td><td><code>control/player/RoleMonsterControl.as:139、257</code></td></tr>
+<tr><td>本地 addBuff</td><td>跑酷碰到效果物</td><td>碰撞后按 effect 添加指定 Buff；保护类效果加 12160。</td><td><code>control/obstacleMonster/ObstacleMonsterController.as:285—352</code></td></tr>
+<tr><td>本地 addBuff</td><td>旅行者庇护与状态切换</td><td>盾状态 2/3 添加 61212（100ms）；CHANGE_TRAVELER 添加 7015（500ms）。</td><td><code>func/traveler/TravelerControll.as:940、1120</code></td></tr>
+<tr><td>本地 addClientBuff</td><td>剧情 / 地图对话</td><td>添加引导限制或对话限制 Buff。</td><td><code>ui/story/StoryPanel.as:125<br>control/map/MapDialogControl.as:103</code></td></tr>
+<tr><td>本地 addClientBuff</td><td>拖动物品</td><td>满足可拖动物件条件后添加 draggingBuff。</td><td><code>control/mouse/state/AbsStateMouse.as:78—97</code></td></tr>
+<tr><td>本地 addClientBuff</td><td>PK 准备 / 观战</td><td>添加 BuffLimitActionWhenPK / BuffLimitActionWhenAudience。</td><td><code>control/compete/CompeteModule.as:222、229、295</code></td></tr>
+<tr><td>本地 addClientBuff</td><td>部分本人飞行物存在期间</td><td>blockAction / blockAttackAction 添加操作限制，后者保留施法。</td><td><code>render/item/Bullet.as:239—255</code></td></tr>
+</tbody></table></div>
+<div class="note"><strong>入口判断补充：</strong>“本地添加”指实例在客户端代码中创建，不代表触发它的上游事件一定来自本地。另有 RolePlayerControl 将 BuffElement 交给 addClientBuff，但其未实现 IClientBuff，会被入口类型检查拒绝；不能仅搜索到调用便判断添加成功。</div></section>
+
+<section id="addbuff" class="panel"><h2>06 / 直调 addBuff 的效果验证</h2><p class="intro">addBuff 入口本身不产生效果：实际行为由 propBuff.csv 的 buffType → getBuffByType 映射的实现类决定。下表为 5 个已按“配置 → 类 → 消费点”核验的本地直调用例。生效前提：配置存在（缺失时 addBuff 无空保护直接 NPE）、buffType 有对应类（未知 type 静默返回）、目标存在且 HP &gt; 0。</p>
+<div class="table-wrap"><table><thead><tr><th>Buff</th><th>调用点</th><th>实现类</th><th>类内实际行为</th><th>结论</th></tr></thead><tbody>
+<tr><td>701 无敌<br><span class="path">propBuff.csv:65 · type 7</span></td><td><code>control/hurt/act/HurtActNormal.as:342<br>control/hurt/act/HurtActBullet.as:331</code></td><td>BuffInvincible</td><td>m_blockHurtAct = true；非 7011 时加红色发光滤镜。<br>消费点：<code>SkillHitTestControl.as:363</code>（目标从本地命中候选剔除 → 客户端不再上报，500ms 内打不中）、<code>HurtActNormal.as:219 / HurtActBullet.as:225 / HurtActMonster.as:218</code>（受击不打断技能、不强制位移）、<code>MonsterSkillAIManager.as:43</code>（怪物 AI 不选中）。子弹分支 :318 有 canAtkUpBuff 等豁免。</td><td><span class="pill result">有实际效果</span><br>本地免命中 / 免硬直；不改服务器 HP 结算。</td></tr>
+<tr><td>702 怪物出场保护<br><span class="path">propBuff.csv:66 · type 7</span></td><td><code>control/player/RoleMonsterControl.as:257<br>control/player/RoleMonsterControl.as:139</code></td><td>BuffInvincible（同上）</td><td>先加 1000000ms 占位（出场协议未回前不失效）；出场处理按 noHurtTime 重加或移除。消费点与 701 完全同一条 blockHurtAct 链。</td><td><span class="pill result">有实际效果</span><br>出场期间本地打不中该怪。</td></tr>
+<tr><td>7015 强制倒地（庇护用）<br><span class="path">propBuff.csv:151 · type 38</span></td><td><code>func/traveler/TravelerControll.as:1127</code><br><span class="path">CHANGE_TRAVELER · 500ms</span></td><td>BuffDamageFloor</td><td>refresh 每帧把 actID 强制为 12（倒地），除非已是 13；其他系统改掉的下一帧又被拉回。连带 <code>SkillHitTestControl.as:361</code> 跳过 actID==12 的目标（除非技能 canHitGround）。destroy 无特殊恢复，靠其他系统接管。</td><td><span class="pill result">有实际效果</span><br>强制倒地姿态 + 连带命中过滤。</td></tr>
+<tr><td>12160 放大-无敌<br><span class="path">propBuff.csv:253 · type 27 · values 50,200,500,700</span></td><td><code>control/obstacleMonster/ObstacleMonsterController.as:352</code><br><span class="path">跑酷 effect[0]==4</span></td><td>BuffDamageDelay</td><td>m_damageDelay = true；创建 3 个 Player4Buffer 残影并按 buff27Color[0] 推进。<code>AttackControl.as:410</code> 检查攻击者 damageDelay() 时克隆 SkillData、按 values 拆段分段播放伤害。受击侧子弹 / 怪物攻击分支不检查该标记。<b>类内没有 blockHurtAct，名称含“无敌”但不提供免伤。</b></td><td><span class="pill">部分有效果</span><br>只影响输出伤害节奏 + 残影，不改伤害数值与 HP。</td></tr>
+<tr><td>61212 伤害减免（庇护）<br><span class="path">propBuff.csv:606 · type 26</span></td><td><code>func/traveler/TravelerControll.as:944</code><br><span class="path">盾状态 2/3 · 100ms</span></td><td>BuffCustom</td><td>仅 setStroke + setEffectAction；该配置 stroke=0，类内无任何伤害计算、无 m_blockHurtAct。真减伤在服务器：culShieldVal 只决定是否发 <code>TravelerSend.requestWalkerShieldActive</code>（1284/1285），iShieldStatus 由服务器返回。</td><td><span class="pill">纯表现 / 标记</span><br>名称与实现不一致，勿凭名称推断。</td></tr>
+</tbody></table></div>
+<div class="note"><strong>总结论：</strong>直调 addBuff 可产生真实且可验证的本地玩法效果（免命中、强制动作、伤害分段），但全部不越过服务器权威——最终 HP 与是否真免伤由服务器决定。反过来，“直接调用”不能作为“有战斗效果”的判据：必须落到 getBuffByType 映射的具体类，看构造与 override 里真正改变了什么。消费点速查：blockHurtAct → SkillHitTestControl:318/363、HurtAct*:218/219/225、MonsterSkillAIManager:43；damageDelay → AttackControl:410；actID 强制 → SkillHitTestControl:361。</div>
+</section>
+<section id="sources" class="panel"><h2>07 / 源码导航与后续复用</h2><p class="intro">后续咨询优先提供 <a href="battle-buff-context.txt">battle-buff-context.txt</a>。它包含详细调用链、协议、行号、实现差异及未知边界。</p>
+<div class="sources">
+<div class="source"><a href="main/scripts/scripts/control/skill/SkillHitTestControl.as">SkillHitTestControl.as</a><small>46：直接技能；173：飞行物；308 / 353：目标过滤；341 / 386：几何碰撞。</small></div>
+<div class="source"><a href="main/scripts/scripts/control/player/AttackControl.as">AttackControl.as</a><small>260：玩家互攻；317：怪物攻击玩家；382：玩家攻击怪物；529：怪物互攻；678 / 722：未命中反馈。</small></div>
+<div class="source"><a href="main/scripts/scripts/net/protocol/fight/Send.as">fight/Send.as</a><small>40 / 129 / 222：释放与命中上报；352 / 373：Buff 主动请求。</small></div>
+<div class="source"><a href="main/scripts/scripts/net/protocol/fight/CallbackReceiver.as">fight/CallbackReceiver.as</a><small>66：协议注册；582 / 713：战斗结果；1270 / 1316：怪物前摇与攻击；990—1265：Buff 下发与同步。</small></div>
+<div class="source"><a href="main/scripts/scripts/control/hurt/HurtActControl.as">HurtActControl.as</a><small>55：直接技能受击分派；180：飞行物受击分派。</small></div>
+<div class="source"><a href="main/scripts/scripts/control/hurt/act/HurtActMonster.as">HurtActMonster.as</a><small>101：延迟协调；140：死亡与表现；166：飘字；200：动作处理。</small></div>
+<div class="source"><a href="main/scripts/scripts/control/buff/BuffControl.as">BuffControl.as</a><small>127：纯客户端入口；162：通用入口；272：类型工厂；463：延迟事件。</small></div>
+<div class="source"><a href="main/scripts/scripts/control/buff/container/BuffContainer.as">BuffContainer.as</a><small>59：添加；99：移除；138：驱散；187：受击阻挡；351：更新。</small></div>
+<div class="source"><a href="main/scripts/scripts/control/buff/AbsBuff.as">AbsBuff.as</a><small>68：构造；124：重设表现；225：生命周期；368：分组键。</small></div>
+<div class="source"><a href="sj_include/scripts/scripts/control/data/DataSkillControl.as">DataSkillControl.as</a><small>1314：Buff 配置读取、缓存克隆；1411：groupId 解析。</small></div><div class="source"><a href="main/scripts/scripts/control/ai/MonsterSkillAIManager.as">MonsterSkillAIManager.as</a><small>29：出招预检；55：选招；165：发送施法；121：命中预演。</small></div>
+<div class="source"><a href="main/scripts/scripts/control/skill/SkillActOtherRoleControl.as">SkillActOtherRoleControl.as</a><small>97：怪物前摇处理；Boss 与普通怪分支；服务器拉怪。</small></div>
+<div class="source"><a href="main/scripts/scripts/net/protocol/game/Send.as">game/Send.as</a><small>79：monsterMove 1331；94：monsterCastSkill 1332。</small></div>
+<div class="source"><a href="main/scripts/scripts/control/player/MoveAllPlayerControl.as">MoveAllPlayerControl.as</a><small>807：clientAI 出招调度；817：出招前发移动。</small></div>
+</div></section>
+</main>
+<footer>单文件离线文档 · 无外部字体、脚本或图表依赖 · 流程以当前客户端实现为准</footer>
+</body>
+</html>
